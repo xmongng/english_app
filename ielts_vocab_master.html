@@ -993,10 +993,6 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><path d="M12 6v6l4 2"></path></svg>
           <span>Smart Review</span>
         </button>
-        <button class="nav-tab" id="navGame" role="tab" aria-selected="false" onclick="switchMainTab('game')">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
-          <span>Word Shooter</span>
-        </button>
         <button class="nav-tab" id="navSpeaking" role="tab" aria-selected="false" onclick="openSpeakingRoadmap()">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path><path d="M8 9h8M8 13h5"></path></svg>
           <span>Speaking Roadmap</span>
@@ -1034,11 +1030,6 @@
     <!-- TAB 2: SMART REVIEW -->
     <div id="pageSmartReview" class="main-page-tab">
       <div id="smartReviewTabContent"></div>
-    </div>
-
-    <!-- TAB 2.5: WORD SHOOTER GAME -->
-    <div id="pageGame" class="main-page-tab">
-      <div id="gameTabContent"></div>
     </div>
 
     <!-- TAB 3: PROGRESS & ANALYTICS -->
@@ -1211,7 +1202,7 @@ async function openSpeakingRoadmap(){
 
 function switchMainTab(tab) {
   if (window.speechSynthesis) speechSynthesis.cancel();
-  if (tab !== 'game' && window.VocabShooter) VocabShooter.stop();
+  if (window.VocabShooter) VocabShooter.stop();
   currentMainTab = tab;
   setWorkspaceHeaderVisible(true);
   $$('.nav-tab').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-selected', 'false'); });
@@ -1219,7 +1210,6 @@ function switchMainTab(tab) {
   const headings={
     learn:['Vocabulary Groups','Study by topic, strengthen weak vocabulary, and understand your progress.'],
     review:['Smart Review','Practise the vocabulary you selected and strengthen weak recall.'],
-    game:['Word Shooter','Type the matching translation to lock on and clear falling vocabulary.'],
     progress:['Learning Progress','Review your practice evidence, accuracy, and vocabulary growth.'],
     journey:['My Journey','Track your streak, level, achievements, and long-term learning goals.']
   };
@@ -1243,11 +1233,6 @@ function switchMainTab(tab) {
       $('#navReview')?.setAttribute('aria-selected', 'true');
       $('#pageSmartReview')?.classList.add('active');
       renderSmartReviewTab();
-    } else if (tab === 'game') {
-      $('#navGame')?.classList.add('active');
-      $('#navGame')?.setAttribute('aria-selected', 'true');
-      $('#pageGame')?.classList.add('active');
-      if (window.VocabShooter) VocabShooter.render($('#gameTabContent'), { getLessons: () => days, speak });
     } else if (tab === 'progress') {
       $('#navProgress')?.classList.add('active');
       $('#navProgress')?.setAttribute('aria-selected', 'true');
@@ -2521,7 +2506,7 @@ async function initApp(){
   appReady=true;
   updateTopStats();
   renderHome();
-  if(!['learn','review','game','progress','journey'].includes(currentMainTab))currentMainTab='learn';
+  if(!['learn','review','progress','journey'].includes(currentMainTab))currentMainTab='learn';
   switchMainTab(currentMainTab);
   updateAIContext();
   $('#mainTaskbar')?.addEventListener('keydown',event=>{
@@ -2792,6 +2777,7 @@ function showXpPop(amount){
 /* ========== NAVIGATION ========== */
 function goHome(){
   if(window.speechSynthesis) speechSynthesis.cancel();
+  if(window.VocabShooter) VocabShooter.stop();
   if(!ensureAppReady())return;
   currentGroupId=null;currentDayId=null;activity=null;wIdx=0;
   $('#homePage').classList.add('active');
@@ -2804,6 +2790,7 @@ function goHome(){
 }
 function goGroup(topicName){
   if(window.speechSynthesis) speechSynthesis.cancel();
+  if(window.VocabShooter) VocabShooter.stop();
   if(!ensureAppReady())return;
   currentGroupId=topicName;currentDayId=null;activity=null;wIdx=0;
   $('#homePage').classList.remove('active');
@@ -3499,7 +3486,15 @@ function renderDay(){
       ${day.isVirtual ? '' : `<button class="btn btn-s btn-sm" onclick="renameDayModal()">Rename</button><button class="btn btn-d btn-sm" onclick="deleteDay()">Delete</button>`}
     </div>
   </div><div class="mini-progress"><span style="width:${durablePct}%"></span></div>`;
-  if(activity){h+=renderExercise();$('#dayPage').innerHTML=h;return}
+  if(activity){
+    if(activity==='shooter'){
+      h+=`<button class="btn btn-ghost btn-sm" onclick="backToActivities()" style="margin-bottom:12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg> Back to Activities</button><div id="shooterActivityRoot"></div>`;
+      $('#dayPage').innerHTML=h;
+      if(window.VocabShooter)VocabShooter.render($('#shooterActivityRoot'),{lessonName:day.name,words:day.words,speak});
+      return;
+    }
+    h+=renderExercise();$('#dayPage').innerHTML=h;return
+  }
   const dayTabs=day.isSmartReview?[['study','Practice'],['vocab','Vocabulary']]:[['study','Study'],['vocab','Vocabulary'],['progress','Progress'],['mistakes','Mistakes']];
   h+=`<div class="tabs">${dayTabs.map(([v,l])=>`<button class="tab ${dayTab===v?'active':''}" onclick="setDayTab('${v}')">${l}</button>`).join('')}</div>`;
   if(dayTab==='study')h+=renderStudyTab(day);
@@ -3517,6 +3512,7 @@ function renderStudyTab(day){
     <div class="activity-card ac-match" onclick="startActivity('match')"><div class="activity-icon">✓</div><h4>Matching</h4><p>Pair words and meanings</p></div>
     <div class="activity-card ac-compose" onclick="startActivity('compose')"><div class="activity-icon">✎</div><h4>Sentence Builder</h4><p>AI scoring</p></div>
     <div class="activity-card ac-speed" onclick="startActivity('speed')"><div class="activity-icon">⚡</div><h4>Quiz</h4><p>10 focused questions</p></div>
+    <div class="activity-card ac-shooter" onclick="startActivity('shooter')"><div class="activity-icon">◎</div><h4>Word Shooter</h4><p>Type to clear falling words</p></div>
   </div>${guidance}`;
 }
 function filteredWords(day){
@@ -3643,7 +3639,7 @@ function setComposeMode(mode){
   renderDay();
 }
 
-function backToActivities(){activity=null;renderDay()}
+function backToActivities(){if(window.VocabShooter)VocabShooter.stop();activity=null;renderDay()}
 
 function curWord(){const d=getDay(currentDayId);if(!d||!d.words.length)return null;return d.words[wIdx%d.words.length]}
 function finishSmartReviewSession(){

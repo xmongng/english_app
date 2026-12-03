@@ -35,9 +35,10 @@ test('vocab shooter normalizes English and split Vietnamese answers', () => {
   assert.deepStrictEqual([...validAnswersFor(item, 'en2vi')], ['giảm nhẹ', 'làm dịu', 'giảm nhẹ; làm dịu']);
 });
 
-test('app integrates Word Shooter and removes online vault sync', () => {
-  assert.match(appHtml, /id="navGame"[^>]+onclick="switchMainTab\('game'\)"/);
-  assert.match(appHtml, /id="pageGame"/);
+test('app integrates Word Shooter inside lessons and removes online vault sync', () => {
+  assert.match(appHtml, /onclick="startActivity\('shooter'\)"/);
+  assert.match(appHtml, /id="shooterActivityRoot"/);
+  assert.doesNotMatch(appHtml, /id="navGame"|id="pageGame"/);
   assert.match(appHtml, /<script src="vocab-data\.js"><\/script>/);
   assert.match(appHtml, /<script src="vocab-shooter\.js"><\/script>/);
   assert.doesNotMatch(appHtml, /vault-sync\.js|CloudVault|id="syncBadge"/);

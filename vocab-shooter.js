@@ -74,11 +74,11 @@
   const state = {
     mounted: false,
     container: null,
-    getLessons: () => [],
+    lessonName: '',
+    words: [],
     speak: () => {},
     mode: 'vi2en',
     speed: 'medium',
-    lessonId: 'all',
     highScore: Number(localStorage.getItem(HIGH_SCORE_KEY) || 0),
     running: false,
     paused: false,
@@ -110,31 +110,20 @@
   };
 
   function getWordPool() {
-    const lessons = state.getLessons() || [];
-    const filtered = state.lessonId === 'all'
-      ? lessons
-      : lessons.filter(d => d.id === state.lessonId);
     const words = [];
     const seen = new Set();
-    filtered.forEach(day => {
-      (day.words || []).forEach((w, idx) => {
-        if (!w || !w.en || !w.vi) return;
-        const key = normalizeAnswer(w.en);
-        if (seen.has(key)) return;
-        seen.add(key);
-        words.push({
-          id: `${day.id}:${idx}:${key}`,
-          en: String(w.en).trim(),
-          vi: String(w.vi).trim()
-        });
+    (state.words || []).forEach((w, idx) => {
+      if (!w || !w.en || !w.vi) return;
+      const key = normalizeAnswer(w.en);
+      if (seen.has(key)) return;
+      seen.add(key);
+      words.push({
+        id: `${idx}:${key}`,
+        en: String(w.en).trim(),
+        vi: String(w.vi).trim()
       });
     });
-    return words.length ? words : STARTER_WORDS;
-  }
-
-  function isUsingStarter() {
-    const lessons = state.getLessons() || [];
-    return !lessons.some(d => (d.words || []).some(w => w && w.en && w.vi));
+    return words;
   }
 
   function speedMultiplier() {
@@ -652,18 +641,16 @@
   }
 
   function render(container, options = {}) {
+    stopGame();
     state.container = container;
-    if (options.getLessons) state.getLessons = options.getLessons;
+    state.lessonName = options.lessonName || 'Lesson';
+    state.words = Array.isArray(options.words) ? options.words : [];
     if (options.speak) state.speak = options.speak;
 
-    const lessons = state.getLessons() || [];
-    const lessonOptions = lessons
-      .filter(d => (d.words || []).some(w => w && w.en && w.vi))
-      .map(d => `<option value="${escapeHtml(d.id)}" ${state.lessonId === d.id ? 'selected' : ''}>${escapeHtml(d.name)} (${(d.words || []).length})</option>`)
-      .join('');
-    const starterNotice = isUsingStarter()
-      ? 'Using 12 starter words. Add your own vocabulary in Learning Hub to practice your list.'
-      : `Practicing ${getWordPool().length} words from your library.`;
+    const poolCount = getWordPool().length;
+    const starterNotice = poolCount
+      ? `Practicing ${poolCount} words in "${state.lessonName}".`
+      : 'No words with Vietnamese meanings found in this lesson.';
 
     container.innerHTML = `
       <div class="shooter-shell">
@@ -675,10 +662,6 @@
             <button type="button" class="shooter-pill ${state.mode === 'audio2en' ? 'active' : ''}" data-smode="audio2en">Listen → Type EN</button>
           </div>
           <div class="shooter-group">
-            <select id="shooterLesson" class="select" aria-label="Lesson scope">
-              <option value="all" ${state.lessonId === 'all' ? 'selected' : ''}>All lessons</option>
-              ${lessonOptions}
-            </select>
             <select id="shooterSpeed" class="select" aria-label="Speed">
               <option value="easy" ${state.speed === 'easy' ? 'selected' : ''}>Slow</option>
               <option value="medium" ${state.speed === 'medium' ? 'selected' : ''}>Normal</option>
@@ -759,16 +742,6 @@
         container.querySelectorAll('[data-smode]').forEach(b => b.classList.toggle('active', b === btn));
         if (state.running) startGame();
       });
-    });
-
-    el('shooterLesson')?.addEventListener('change', e => {
-      state.lessonId = e.target.value;
-      if (state.running) startGame();
-      else if (el('shooterOverlayDesc')) {
-        el('shooterOverlayDesc').textContent = isUsingStarter()
-          ? 'Using 12 starter words. Add your own vocabulary in Learning Hub to practice your list.'
-          : `Practicing ${getWordPool().length} words from your selected scope.`;
-      }
     });
 
     el('shooterSpeed')?.addEventListener('change', e => {
