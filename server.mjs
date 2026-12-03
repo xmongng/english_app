@@ -8,24 +8,21 @@ const envPath = path.join(root, '.env');
 if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
 const { default: chat } = await import('./api/chat.js');
 const { default: tts } = await import('./api/tts.js');
-const { default: vault } = await import('./api/vault.js');
-const { default: account } = await import('./api/account.js');
 const port = Number(process.env.PORT || 3000);
 const publicFiles = new Map([
   ['/index.html', 'text/html'], ['/ielts_vocab_master.html', 'text/html'],
   ['/SpeakQuest_English_Speaking_Roadmap_v3.html', 'text/html'],
   ['/chat_companion.html', 'text/html'], ['/learning-core.js', 'text/javascript'], ['/learning-theme.css', 'text/css'],
-  ['/vault-sync.js', 'text/javascript'],
-  ['/import-flow.js', 'text/javascript'],
+  ['/import-flow.js', 'text/javascript'], ['/vocab-shooter.js', 'text/javascript'],
 ]);
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/api/chat' || url.pathname === '/api/tts' || url.pathname === '/api/vault' || url.pathname === '/api/account') {
+  if (url.pathname === '/api/chat' || url.pathname === '/api/tts') {
     try {
       let size = 0; const chunks = [];
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > (url.pathname === '/api/vault' || url.pathname === '/api/account' ? 3200 * 1024 : 128 * 1024)) { res.writeHead(413); res.end('Request too large'); return; }
+        if (size > 128 * 1024) { res.writeHead(413); res.end('Request too large'); return; }
         chunks.push(chunk);
       }
       const raw = Buffer.concat(chunks).toString();
@@ -35,7 +32,7 @@ const server = http.createServer(async (req, res) => {
       res.status = code => { res.statusCode = code; return res; };
       res.json = data => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(data)); };
       res.send = data => res.end(data);
-      await (url.pathname === '/api/chat' ? chat : url.pathname === '/api/tts' ? tts : url.pathname === '/api/account' ? account : vault)(req, res);
+      await (url.pathname === '/api/chat' ? chat : tts)(req, res);
     } catch { if (!res.headersSent) res.writeHead(500); res.end('Request failed'); }
     return;
   }

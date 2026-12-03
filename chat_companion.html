@@ -879,7 +879,7 @@
           <h2 id="headerName">Leo</h2>
           <p id="headerTopic">Free Talk</p>
         </div>
-        <a class="chat-account-link" id="chatAccountLink" href="ielts_vocab_master.html">Sign in to sync</a>
+        <a class="chat-account-link" id="chatAccountLink" href="ielts_vocab_master.html">Back to Vocabulary</a>
       </div>
 
       <div class="chat-messages" id="chatFeed"></div>
@@ -899,7 +899,6 @@
     </div>
   </div>
 
-  <script src="vault-sync.js"></script>
   <script>
     const API_PROXY_URL = '/api/chat';
     const TTS_PROXY_URL = '/api/tts';
@@ -1028,9 +1027,9 @@
     // Local Storage Wrapper
     const localStore = {
       loadStats() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.stats)); } catch(e) { return null; } },
-      saveStats(s) { localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(s)); CloudVault.queue(); },
+      saveStats(s) { localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(s)); },
       loadMistakes() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.mistakes)) || []; } catch(e) { return []; } },
-      saveMistakes(m) { localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(m)); CloudVault.queue(); }
+      saveMistakes(m) { localStorage.setItem(STORAGE_KEYS.mistakes, JSON.stringify(m)); }
     };
 
     // Firebase Firestore Client
@@ -1204,14 +1203,6 @@
         });
       }
       
-      // Initialize Firebase Firestore connection first
-      await CloudVault.init({create:false,onRestore:()=>{
-        userStats={...userStats,...(localStore.loadStats()||{})};
-        userMistakes=localStore.loadMistakes();
-      },onStatus:(_kind,label)=>{
-        const link=$('#chatAccountLink');
-        if(link)link.textContent=CloudVault.account?label:'Sign in to sync';
-      }});
       await cloudDB.init();
       
       loadBuddySession();
@@ -1229,10 +1220,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) cancelSpeech();
-        if (document.hidden) CloudVault.flush();
-        else CloudVault.refresh();
       });
-      window.addEventListener('online',()=>CloudVault.refresh());
 
       $('#voiceSelect').addEventListener('change', () => {
         userHasChosenVoice = true;

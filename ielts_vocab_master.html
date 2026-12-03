@@ -966,7 +966,6 @@
         <div class="tstat tstat-streak" id="streakBadge" title="Daily Streak"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--coral)" stroke="none"><path d="M12 23c-4.97 0-9-3.58-9-8 0-3.19 2.13-6.03 3.5-7.5.31-.33.83-.1.83.35 0 1.88.93 3.51 2.17 4.65.17.16.43.04.43-.19 0-3.57 2.67-8.31 6.07-11.31.33-.29.83-.06.83.39 0 4.14 2.5 7.61 5.5 9.61.26.17.17.57-.13.63C18.82 12.36 16 14.5 16 18c0 2.76-1.79 5-4 5z"/></svg> <span>0</span></div>
         <div class="tstat tstat-xp" id="xpBadge" title="Experience Points"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> <span>0 XP</span></div>
         <div class="tstat tstat-level" id="levelBadge" title="Learner Level">Lv.<span>1</span> <span class="topbar-level-title" id="topbarLevelTitle">Novice</span></div>
-        <div class="tstat tstat-sync local" id="syncBadge" role="button" tabindex="0" title="Account and cloud sync" onclick="showAccountModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showAccountModal()}">Offline</div>
       </div>
     </div>
   </nav>
@@ -989,6 +988,10 @@
         <button class="nav-tab" id="navReview" role="tab" aria-selected="false" onclick="switchMainTab('review')">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"></path><path d="M12 6v6l4 2"></path></svg>
           <span>Smart Review</span>
+        </button>
+        <button class="nav-tab" id="navGame" role="tab" aria-selected="false" onclick="switchMainTab('game')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
+          <span>Word Shooter</span>
         </button>
         <button class="nav-tab" id="navSpeaking" role="tab" aria-selected="false" onclick="openSpeakingRoadmap()">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path><path d="M8 9h8M8 13h5"></path></svg>
@@ -1027,6 +1030,11 @@
     <!-- TAB 2: SMART REVIEW -->
     <div id="pageSmartReview" class="main-page-tab">
       <div id="smartReviewTabContent"></div>
+    </div>
+
+    <!-- TAB 2.5: WORD SHOOTER GAME -->
+    <div id="pageGame" class="main-page-tab">
+      <div id="gameTabContent"></div>
     </div>
 
     <!-- TAB 3: PROGRESS & ANALYTICS -->
@@ -1071,8 +1079,8 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-<script src="vault-sync.js"></script>
 <script src="import-flow.js"></script>
+<script src="vocab-shooter.js"></script>
 <script>
 /* ========== CONFIG ========== */
 const API_PROXY_URL='/api/chat';
@@ -1193,12 +1201,12 @@ function setWorkspaceHeaderVisible(visible) {
 }
 
 async function openSpeakingRoadmap(){
-  await CloudVault.flush();
   location.href='SpeakQuest_English_Speaking_Roadmap_v3.html?from=app';
 }
 
 function switchMainTab(tab) {
   if (window.speechSynthesis) speechSynthesis.cancel();
+  if (tab !== 'game' && window.VocabShooter) VocabShooter.stop();
   currentMainTab = tab;
   setWorkspaceHeaderVisible(true);
   $$('.nav-tab').forEach(btn => { btn.classList.remove('active'); btn.setAttribute('aria-selected', 'false'); });
@@ -1206,6 +1214,7 @@ function switchMainTab(tab) {
   const headings={
     learn:['Vocabulary Groups','Study by topic, strengthen weak vocabulary, and understand your progress.'],
     review:['Smart Review','Practise the vocabulary you selected and strengthen weak recall.'],
+    game:['Word Shooter','Type the matching translation to lock on and clear falling vocabulary.'],
     progress:['Learning Progress','Review your practice evidence, accuracy, and vocabulary growth.'],
     journey:['My Journey','Track your streak, level, achievements, and long-term learning goals.']
   };
@@ -1229,6 +1238,11 @@ function switchMainTab(tab) {
       $('#navReview')?.setAttribute('aria-selected', 'true');
       $('#pageSmartReview')?.classList.add('active');
       renderSmartReviewTab();
+    } else if (tab === 'game') {
+      $('#navGame')?.classList.add('active');
+      $('#navGame')?.setAttribute('aria-selected', 'true');
+      $('#pageGame')?.classList.add('active');
+      if (window.VocabShooter) VocabShooter.render($('#gameTabContent'), { getLessons: () => days, speak });
     } else if (tab === 'progress') {
       $('#navProgress')?.classList.add('active');
       $('#navProgress')?.setAttribute('aria-selected', 'true');
@@ -1678,31 +1692,7 @@ const dataService={
   async init(){
     this.bootstrapLocal();
     updateTopStats();
-    updateSyncBadge('local','Local');
-    if(!this.canUseCloud()){
-      this.ready=true;
-      return;
-    }
-    try{
-      this.app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE_CONFIG);
-      this.db=firebase.firestore();
-      this.profileRef=this.db.collection('users').doc(CLOUD_PROFILE_ID);
-      this.daysRef=this.profileRef.collection('days');
-      this.errorsRef=this.profileRef.collection('errors');
-      this.mistakePatternsRef=this.profileRef.collection('mistakePatterns');
-      this.practiceLogsRef=this.profileRef.collection('practiceLogs');
-      this.progressRef=this.profileRef.collection('progress').doc('main');
-      this.statsRef=this.profileRef.collection('stats').doc('main');
-      await this.syncFromCloud();
-      this.mode='cloud';
-      updateSyncBadge('cloud','Cloud');
-    }catch(err){
-      console.warn('Cloud init failed, using local mode.',err);
-      updateSyncBadge('error','Local only');
-      toast('Cloud sync unavailable — using local mode');
-    }finally{
-      this.ready=true;
-    }
+    this.ready=true;
   },
   bootstrapLocal(){
     const localDays=localStore.loadDays();
@@ -1884,14 +1874,9 @@ const dataService={
   },
   async persistAll(){
     this.persistLocal();
-    this.scheduleCloudSync();
-    CloudVault.queue();
   },
   async flushCloudSync(){
     this.persistLocal();
-    if(this.mode==='cloud'&&this.ready) await this.syncCloudNow();
-    CloudVault.queue(0);
-    await CloudVault.flush();
   },
   async cleanupDeletedDays(){
     if(this.mode!=='cloud'||!this.daysRef)return Promise.resolve();
@@ -1920,10 +1905,6 @@ const dataService={
     };
     errorMemory.unshift(payload);
     localStore.saveErrors(errorMemory);
-    CloudVault.queue();
-    if(this.mode==='cloud'&&this.errorsRef){
-      try{await this.errorsRef.doc(payload.id).set(payload);updateSyncBadge('cloud','Cloud')}catch(err){console.warn('Error memory sync failed.',err);updateSyncBadge('error','Sync issue')}
-    }
     return payload;
   },
   async updateError(id,patch){
@@ -1931,10 +1912,6 @@ const dataService={
     if(idx<0)return;
     errorMemory[idx]={...errorMemory[idx],...patch};
     localStore.saveErrors(errorMemory);
-    CloudVault.queue();
-    if(this.mode==='cloud'&&this.errorsRef){
-      try{await this.errorsRef.doc(id).set(errorMemory[idx],{merge:true})}catch(err){console.warn('Error update sync failed.',err)}
-    }
   },
   async upsertMistakePattern(pattern){
     const now=new Date().toISOString();
@@ -1954,20 +1931,12 @@ const dataService={
       mistakePatterns.unshift(payload);
     }
     localStore.saveMistakes(mistakePatterns);
-    CloudVault.queue();
-    if(this.mode==='cloud'&&this.mistakePatternsRef){
-      try{await this.mistakePatternsRef.doc(signature).set(payload,{merge:true});updateSyncBadge('cloud','Cloud')}catch(err){console.warn('Mistake pattern sync failed.',err);updateSyncBadge('error','Sync issue')}
-    }
     return payload;
   },
   async addPracticeLog(log){
     const payload={id:'p'+Date.now()+Math.random().toString(16).slice(2,6),createdAt:new Date().toISOString(),...log};
     practiceLogs.unshift(payload);practiceLogs=practiceLogs.slice(0,300);localStore.saveLogs(practiceLogs);
     progressSummary=buildProgressSummary();localStore.saveProgress(progressSummary);
-    CloudVault.queue();
-    if(this.mode==='cloud'&&this.practiceLogsRef){
-      try{await Promise.all([this.practiceLogsRef.doc(payload.id).set(payload),this.progressRef.set({...progressSummary,lastUpdated:new Date().toISOString()})])}catch(err){console.warn('Practice log sync failed.',err)}
-    }
     return payload;
   }
 };
@@ -2528,24 +2497,10 @@ function setVocabFilter(k,v){if(window.speechSynthesis) speechSynthesis.cancel()
 function setDayTab(tab){if(window.speechSynthesis) speechSynthesis.cancel();dayTab=tab;vocabFilters.limit=40;renderDay()}
 async function initApp(){
   await dataService.init();
-  await CloudVault.init({create:true,onRestore:()=>{
-    customTopics=safeParse(localStorage.getItem('customTopics'),[]);
-    dataService.bootstrapLocal();
-    if(appReady){
-      updateTopStats();
-      const editing=document.activeElement?.matches('input,textarea,[contenteditable="true"]');
-      if(activity||editing)return;
-      if(currentMainTab==='learn'){
-        if(currentDayId&&getDay(currentDayId))renderDay();
-        else if(currentGroupId)renderGroup();
-        else renderHome();
-      }else switchMainTab(currentMainTab);
-    }
-  },onStatus:(kind,label)=>updateSyncBadge(CloudVault.account?kind:(kind==='error'?'error':'local'),CloudVault.account?label:(kind==='error'?'Backup issue':'Sign in to sync'))});
   appReady=true;
   updateTopStats();
   renderHome();
-  if(!['learn','review','progress','journey'].includes(currentMainTab))currentMainTab='learn';
+  if(!['learn','review','game','progress','journey'].includes(currentMainTab))currentMainTab='learn';
   switchMainTab(currentMainTab);
   updateAIContext();
   $('#mainTaskbar')?.addEventListener('keydown',event=>{
@@ -2562,15 +2517,7 @@ async function initApp(){
     if (document.hidden && window.speechSynthesis) {
       speechSynthesis.cancel();
     }
-    if(document.hidden)CloudVault.flush();
-    else CloudVault.refresh();
   });
-  window.addEventListener('online',()=>CloudVault.refresh());
-  if(CloudVault.account&&CloudVault.recovery)showAccountModal();
-  else if(CloudVault.mode==='signedout')showSignInModal();
-  else if(CloudVault.mode==='guest'&&!localStorage.getItem('ivAccountPrompted')){
-    localStorage.setItem('ivAccountPrompted','1');showAccountModal();
-  }
 }
 
 /* ========== UTILITIES ========== */
@@ -2583,113 +2530,6 @@ function closeModal(){
   const box=$('#modalBox');
   if(box)box.classList.remove('modal-lg');
 }
-let pendingVaultRestore=null;
-function showAccountModal(){
-  if(CloudVault.account){
-    showModal(`<div class="modal-title">Your learning account</div>
-      <p class="section-desc">Signed in as <b>${esc(CloudVault.account.email)}</b>. Your vocabulary and progress sync across devices when the status says <b>Cloud saved</b>.</p>
-      <p class="section-desc">Status: <b>${esc(CloudVault.lastStatus?.label||'Checking…')}</b>${CloudVault.lastError?' · '+esc(CloudVault.lastError):''}</p>
-      ${CloudVault.recovery||CloudVault.conflict?'<p class="section-desc">A local copy is available on this device. Combine the current device data, recovery copy, and cloud vocabulary. Your current edits and progress are kept.</p><button class="btn btn-ghost" onclick="combineAccountVocabulary()">Combine vocabulary from this device</button>':''}
-      ${CloudVault.conflict?'<p class="section-desc">Changes on this device conflict with a newer cloud copy.</p><button class="btn btn-ghost" onclick="showVaultConflictChoices()">Resolve sync conflict</button>':''}
-      <div class="modal-btns"><button class="btn btn-ghost" onclick="signOutAccount()">Sign out</button><button class="btn btn-p" onclick="CloudVault.refresh().then(()=>showAccountModal())">Sync now</button></div>`);
-    return;
-  }
-  showModal(`<div class="modal-title">Sync across devices</div>
-    <p class="section-desc">Create an account to keep your current lessons and progress online. Sign in with the same email and password on your other devices. No recovery code is needed.</p>
-    <form onsubmit="submitAccount(event,'register')">
-      <div class="form-group"><label class="form-label" for="accountEmail">Email</label><input class="input" id="accountEmail" type="email" autocomplete="email" required></div>
-      <div class="form-group"><label class="form-label" for="accountPassword">Password</label><input class="input" id="accountPassword" type="password" minlength="8" autocomplete="new-password" required></div>
-      <p class="section-desc" id="accountError" role="alert"></p>
-      <div class="modal-btns"><button class="btn btn-ghost" type="button" onclick="closeModal()">Later</button><button class="btn btn-p" type="submit">Create account</button></div>
-    </form>
-    <div class="modal-btns" style="margin-top:12px"><button class="btn btn-ghost" onclick="showSignInModal()">I already have an account</button><button class="btn btn-ghost" onclick="showVaultModal()">Use old recovery code</button></div>`);
-}
-function showSignInModal(){
-  showModal(`<div class="modal-title">Sign in</div>
-    <p class="section-desc">Use the same account on every device to open your saved lessons and progress. Any different local lessons on this device stay in their previous cloud backup.</p>
-    <form onsubmit="submitAccount(event,'login')">
-      <div class="form-group"><label class="form-label" for="accountEmail">Email</label><input class="input" id="accountEmail" type="email" autocomplete="email" required></div>
-      <div class="form-group"><label class="form-label" for="accountPassword">Password</label><input class="input" id="accountPassword" type="password" autocomplete="current-password" required></div>
-      <p class="section-desc" id="accountError" role="alert"></p>
-      <div class="modal-btns"><button class="btn btn-ghost" type="button" onclick="showAccountModal()">Back</button><button class="btn btn-p" type="submit">Sign in</button></div>
-    </form>`);
-}
-async function submitAccount(event,action){
-  event.preventDefault();
-  const email=$('#accountEmail')?.value||'',password=$('#accountPassword')?.value||'';
-  const button=event.submitter||event.target.querySelector('button[type="submit"]');
-  if(button)button.disabled=true;
-  try{
-    await CloudVault.signIn(action,email,password);
-    if(!CloudVault.account)throw new Error('Sign-in could not be confirmed. Try again.');
-    closeModal();
-    // Cloud restore can defer painting while the login field has focus.
-    // Render the loaded account immediately after closing that form.
-    currentDayId=null;currentGroupId=null;activity=null;
-    updateTopStats();switchMainTab(currentMainTab);
-    toast(CloudVault.dirty?'Signed in. Changes on this device are waiting to upload.':CloudVault.lastStatus?.kind==='error'?'Signed in, but cloud loading failed. Open your account to retry.':'Your account is connected.');
-  }catch(error){const el=$('#accountError');if(el)el.textContent=error.message||'Could not sign in.';}
-  finally{if(button)button.disabled=false;}
-}
-async function signOutAccount(){
-  try{await CloudVault.signOut();}
-  catch(error){toast(error.message||'Could not sign out.');}
-}
-async function combineAccountVocabulary(){
-  try{await CloudVault.combineVocabulary();showAccountModal();toast('Vocabulary combined and saved.');}
-  catch(error){showAccountModal();toast(error.message||'Could not combine vocabulary.');}
-}
-function showVaultModal(){
-  if(CloudVault.account){showAccountModal();return;}
-  const code=CloudVault.hasKey()?CloudVault.format(CloudVault.key):'';
-  showModal(`<div class="modal-title">Cloud backup</div>
-    <p class="section-desc">Your words and progress are saved online when the status says <b>Cloud saved</b>. Keep this recovery code somewhere safe to open the same data on another device. Anyone with the code can access this data.</p>
-    ${CloudVault.conflict?'<p class="section-desc">This device has changes that conflict with a newer cloud copy. Your local data is still here.</p><button class="btn btn-ghost" onclick="showVaultConflictChoices()">Resolve sync conflict</button>':''}
-    <div class="form-group"><label class="form-label">Your recovery code</label><input class="input" id="vaultCurrentCode" value="${esc(code)}" readonly autocomplete="off" spellcheck="false"></div>
-    <div class="modal-btns"><button class="btn btn-ghost" onclick="copyVaultCode()">Copy code</button><button class="btn btn-p" onclick="CloudVault.flush().then(()=>toast('Cloud status updated'))">Save now</button></div>
-    <div class="form-group" style="margin-top:20px"><label class="form-label">Use a code from another device</label><input class="input" id="vaultRestoreCode" placeholder="Paste your recovery code" autocomplete="off" spellcheck="false"></div>
-    <div class="modal-btns"><button class="btn btn-ghost" onclick="closeModal()">Close</button><button class="btn btn-p" onclick="previewVaultRestore()">Open saved data</button></div>`);
-}
-async function copyVaultCode(){
-  if(!CloudVault.hasKey())return;
-  try{await navigator.clipboard.writeText(CloudVault.format(CloudVault.key));toast('Recovery code copied');}
-  catch{const input=$('#vaultCurrentCode');input?.select();toast('Select and copy the code');}
-}
-async function previewVaultRestore(){
-  const code=$('#vaultRestoreCode')?.value||'';
-  try{
-    const remote=await CloudVault.preview(code);
-    if(remote.key===CloudVault.key){toast('This code is already in use');return;}
-    pendingVaultRestore=remote;
-    const wordCount=remote.snapshot.days.reduce((total,day)=>total+(day.words?.length||0),0);
-    showModal(`<div class="modal-title">Open cloud data?</div>
-      <p class="section-desc">This backup contains ${remote.snapshot.days.length} lessons and ${wordCount} words. Opening it will replace the data currently shown in this browser. Copy your current recovery code first if you may need this browser's data later.</p>
-      <div class="modal-btns"><button class="btn btn-ghost" onclick="showVaultModal()">Cancel</button><button class="btn btn-p" onclick="confirmVaultRestore()">Open cloud data</button></div>`);
-  }catch(error){toast(error.message||'Could not open cloud data');}
-}
-function confirmVaultRestore(){
-  if(!pendingVaultRestore)return;
-  CloudVault.adopt(pendingVaultRestore);pendingVaultRestore=null;
-  closeModal();toast('Cloud data opened');
-}
-async function showVaultConflictChoices(){
-  try{
-    pendingVaultRestore=await CloudVault.previewCurrent();
-    showModal(`<div class="modal-title">Choose which data to keep</div>
-      <p class="section-desc">The cloud has a newer version. ${CloudVault.account?'Keeping this device will replace the newer cloud copy.':'Keeping this device creates a separate backup.'} Choose which copy to keep.</p>
-      <div class="modal-btns"><button class="btn btn-ghost" onclick="${CloudVault.account?'keepLocalAccountData()':'forkVaultBackup()'}">${CloudVault.account?'Keep this device’s data':'Keep local in new backup'}</button><button class="btn btn-p" onclick="confirmVaultRestore()">Load latest cloud data</button></div>`);
-  }catch(error){toast(error.message||'Could not load cloud data');}
-}
-async function keepLocalAccountData(){
-  if(!pendingVaultRestore)return;
-  await CloudVault.keepLocal(pendingVaultRestore);pendingVaultRestore=null;
-  showAccountModal();toast(CloudVault.dirty?'Cloud save is pending.':'This device’s data was saved.');
-}
-async function forkVaultBackup(){
-  await CloudVault.fork();pendingVaultRestore=null;
-  showVaultModal();toast(CloudVault.dirty?'New backup pending — try Save now':'New cloud backup created');
-}
-
 function renderTableHtml(tableLines) {
   if (tableLines.length < 2) return '';
   const headers = tableLines[0].split('|').slice(1, -1).map(h => h.trim());
@@ -4635,13 +4475,7 @@ async function saveBulkImport(){
     seen.add(key);delete word.duplicate;delete word.confidence;delete word.needsReview;accepted.push(word);
   }
   d.words.push(...accepted);await save();closeModal();renderDay();
-  toast(`${accepted.length} items saved on this device. Syncing…`);
-  await CloudVault.flush();
-  if(CloudVault.account&&!CloudVault.dirty&&!CloudVault.conflict&&CloudVault.lastStatus?.kind==='cloud'){
-    toast(`${accepted.length} items imported and saved to your account.`);
-  }else{
-    toast(`${accepted.length} items kept on this device. Open your account to finish syncing before using another device.`);
-  }
+  toast(`${accepted.length} items imported and saved locally.`);
 }
 function extractBalancedJson(text,startChar,endChar){
   const start=text.indexOf(startChar);if(start<0)return null;
