@@ -13,7 +13,7 @@ const publicFiles = new Map([
   ['/index.html', 'text/html'], ['/ielts_vocab_master.html', 'text/html'],
   ['/SpeakQuest_English_Speaking_Roadmap_v3.html', 'text/html'],
   ['/chat_companion.html', 'text/html'], ['/learning-core.js', 'text/javascript'], ['/learning-theme.css', 'text/css'],
-  ['/import-flow.js', 'text/javascript'], ['/vocab-shooter.js', 'text/javascript'],
+  ['/import-flow.js', 'text/javascript'], ['/vocab-shooter.js', 'text/javascript'], ['/vocab-data.js', 'text/javascript'],
 ]);
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');

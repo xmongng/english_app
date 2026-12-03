@@ -1084,6 +1084,7 @@
   <div class="toast" id="toast"></div>
 
 <script src="import-flow.js"></script>
+<script src="vocab-data.js"></script>
 <script src="vocab-shooter.js"></script>
 <script>
 /* ========== CONFIG ========== */
@@ -1705,6 +1706,22 @@ const dataService={
     const localMistakes=localStore.loadMistakes();
     const localLogs=localStore.loadLogs();
     days=Array.isArray(localDays)?localDays:[];
+    const localSeed=window.LOCAL_VOCAB_DATA;
+    if(localSeed&&Array.isArray(localSeed.days)){
+      const seenIds=new Set(days.map(d=>d.id));
+      const seenKeys=new Set(days.map(d=>`${dayTopic(d)}::${norm(d.name)}`));
+      localSeed.days.forEach(seedDay=>{
+        const key=`${seedDay.topic||'General'}::${norm(seedDay.name)}`;
+        if(!seenIds.has(seedDay.id)&&!seenKeys.has(key)){
+          days.push(JSON.parse(JSON.stringify(seedDay)));
+          seenIds.add(seedDay.id);
+          seenKeys.add(key);
+        }
+      });
+    }
+    if(localSeed&&Array.isArray(localSeed.customTopics)){
+      localSeed.customTopics.forEach(t=>{if(t&&!customTopics.includes(t))customTopics.push(t);});
+    }
     stats={...DEFAULT_STATS,...(localStats||{})};
     stats.mastered=stats.mastered||{};
     stats.review=stats.review||{};

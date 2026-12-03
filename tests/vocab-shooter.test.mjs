@@ -38,8 +38,23 @@ test('vocab shooter normalizes English and split Vietnamese answers', () => {
 test('app integrates Word Shooter and removes online vault sync', () => {
   assert.match(appHtml, /id="navGame"[^>]+onclick="switchMainTab\('game'\)"/);
   assert.match(appHtml, /id="pageGame"/);
+  assert.match(appHtml, /<script src="vocab-data\.js"><\/script>/);
   assert.match(appHtml, /<script src="vocab-shooter\.js"><\/script>/);
   assert.doesNotMatch(appHtml, /vault-sync\.js|CloudVault|id="syncBadge"/);
   assert.match(serverSrc, /\/vocab-shooter\.js/);
+  assert.match(serverSrc, /\/vocab-data\.js/);
   assert.doesNotMatch(serverSrc, /\/api\/vault|\/api\/account/);
+});
+
+test('local vocab-data.js provides IELTS_WRITING group and all 4 lessons', () => {
+  const dataSrc = fs.readFileSync(new URL('../vocab-data.js', import.meta.url), 'utf8');
+  const ctx = vm.createContext({ globalThis: null });
+  ctx.globalThis = ctx;
+  vm.runInContext(dataSrc, ctx);
+  const data = ctx.LOCAL_VOCAB_DATA;
+  assert.deepStrictEqual([...data.customTopics], ['IELTS_WRITING']);
+  assert.equal(data.days.length, 4);
+  const counts = [...data.days.map(d => d.words.length)];
+  assert.deepStrictEqual(counts, [40, 40, 57, 39]);
+  assert.ok(data.days.every(d => d.topic === 'IELTS_WRITING' && d.words.every(w => w.en && w.vi && w.example)));
 });
