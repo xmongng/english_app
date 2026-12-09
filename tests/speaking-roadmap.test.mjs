@@ -7,8 +7,8 @@ const roadmap=fs.readFileSync(new URL('../SpeakQuest_English_Speaking_Roadmap_v3
 const app=fs.readFileSync(new URL('../ielts_vocab_master.html',import.meta.url),'utf8');
 
 test('speaking roadmap opens as a dedicated full page from the main app',()=>{
-  assert.match(app,/id="navSpeaking"[\s\S]*Speaking Roadmap/);
-  assert.match(app,/id="navSpeaking"[^>]+onclick="openSpeakingRoadmap\(\)"/);
+  assert.match(app,/id="launchSpeakingBtn"[\s\S]*Speaking Roadmap/);
+  assert.match(app,/id="launchSpeakingBtn"[^>]+onclick="openSpeakingRoadmap\(\)"/);
   assert.match(app,/function openSpeakingRoadmap\(\)[\s\S]*SpeakQuest_English_Speaking_Roadmap_v3\.html\?from=app/);
   assert.doesNotMatch(app,/id="pageSpeaking"|<iframe[^>]+SpeakQuest/);
   assert.match(roadmap,/id="backToVocabulary"[\s\S]*Back to Vocabulary/);
