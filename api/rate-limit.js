@@ -1,10 +1,13 @@
 import { createHash } from 'node:crypto';
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
 
 const INTERVAL_MS = 15_000; // At most four calls in any rolling minute.
 let nextLocalCall = 0;
 
-export async function reserveBlobCall(apiKey, now, storage={get,put}) {
+export async function reserveBlobCall(apiKey, now, storage) {
+  if (!storage) {
+    const mod = await import('@vercel/blob');
+    storage = { get: mod.get, put: mod.put };
+  }
   const key=`rate-limits/nvidia/${createHash('sha256').update(apiKey).digest('hex')}.json`;
   for(let attempt=0;attempt<3;attempt++){
     const current=await storage.get(key,{access:'private',useCache:false});
@@ -15,7 +18,7 @@ export async function reserveBlobCall(apiKey, now, storage={get,put}) {
       await storage.put(key,JSON.stringify({nextAt:now+INTERVAL_MS}),{access:'private',contentType:'application/json',cacheControlMaxAge:60,...(current?{allowOverwrite:true,ifMatch:current.blob.etag}:{})});
       return {allowed:true,retryAfter:0};
     }catch(error){
-      if(!(error instanceof BlobPreconditionFailedError)&&!['BlobPreconditionFailedError','BlobAlreadyExistsError'].includes(error?.name)){
+      if(!['BlobPreconditionFailedError','BlobAlreadyExistsError'].includes(error?.name)){
         // A first-write collision may be reported as a generic SDK error.
         if(current||!await storage.get(key,{access:'private',useCache:false}))throw error;
       }
@@ -49,7 +52,9 @@ export async function reserveNvidiaCall(apiKey, now = Date.now()) {
     const remaining = (await ttl.json()).result;
     return { allowed: false, retryAfter: Math.max(1, Math.ceil((Number(remaining) || INTERVAL_MS) / 1000)) };
   }
-  if(process.env.BLOB_STORE_ID||process.env.BLOB_READ_WRITE_TOKEN)return reserveBlobCall(apiKey,now);
+  if (process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN) {
+    try { return await reserveBlobCall(apiKey, now); } catch {}
+  }
   if (now < nextLocalCall) return { allowed: false, retryAfter: Math.max(1, Math.ceil((nextLocalCall - now) / 1000)) };
   nextLocalCall = now + INTERVAL_MS;
   return { allowed: true, retryAfter: 0 };
