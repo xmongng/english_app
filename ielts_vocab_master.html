@@ -1387,6 +1387,23 @@ function startSmartReviewSession(size=10){
   goDay('r:smart');
 }
 
+function startQuickUnmasteredReview(limit = 10) {
+  const pool = allUniqueVocabulary().filter(w => !stats.mastered?.[w.en]);
+  if (!pool.length) {
+    toast('All vocabulary is marked mastered! Open Learn Vocab to review any lesson.');
+    return;
+  }
+  const copy = [...pool];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  smartReviewWords = copy.slice(0, Math.max(1, Number(limit) || 10));
+  smartReviewSessionSize = smartReviewWords.length;
+  switchMainTab('learn');
+  goDay('r:smart');
+}
+
 function setSmartReviewTab(view){
   smartReviewTabView=view==='vocabulary'?'vocabulary':'practice';
   renderSmartReviewTab();
@@ -1449,14 +1466,17 @@ function renderSmartReviewTab() {
       <div class="smart-practice-mark">${complete?'✓':'↻'}</div>
       <div class="workspace-eyebrow">${complete?'Your review collection':'Smart Review'}</div>
       <h2>${!hasVocabulary?'Add vocabulary to begin':complete?'Choose what you want to review':'Your selected vocabulary is ready'}</h2>
-      <p>${!hasVocabulary?'Create a lesson and add vocabulary, then use + Review on the words you want to practise again.':complete?'Open a vocabulary group and use the + Review button. Smart Review contains only the words and phrases you personally select.':'Practise the vocabulary you selected until you feel confident, then use Mark mastered to remove it from Smart Review.'}</p>
+      <p>${!hasVocabulary?'Create a lesson and add vocabulary, then use + Review on the words you want to practise again.':complete?'Open a vocabulary group and use + Review to save words here (stored in this browser), or start a quick practice from your unmastered words below.':'Practise the vocabulary you selected until you feel confident, then use Mark mastered to remove it from Smart Review.'}</p>
       ${hasReview?`<div class="smart-practice-actions">
         <button class="btn btn-p smart-start-btn" onclick="startSmartReviewSession('all')">Practice all</button>
         <button class="btn btn-s" onclick="startSmartReviewSession(5)">Quick session</button>
         ${reviewWords.length > 5 ? `<button class="btn btn-s" onclick="startSmartReviewSession(10)">Standard session</button>` : ''}
       </div>
       <div class="smart-practice-note">Select a practice mode → build confidence → mark the word mastered when ready</div>`:
-      `<button class="btn btn-s" onclick="switchMainTab('learn')">${hasVocabulary?'Choose vocabulary in Learning Hub':'Create your first lesson'}</button>`}
+      `<div class="smart-practice-actions">
+        ${hasVocabulary?`<button class="btn btn-p smart-start-btn" onclick="startQuickUnmasteredReview(10)">Practice 10 unmastered words</button>`:''}
+        <button class="btn btn-s" onclick="switchMainTab('learn')">${hasVocabulary?'Choose vocabulary in Learn Vocab':'Create your first lesson'}</button>
+      </div>`}
     </div>`}`;
 }
 
