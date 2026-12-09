@@ -39,11 +39,11 @@
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Inter',system-ui,sans-serif;background:#f8fafc;color:var(--text);min-height:100vh}
-    .app{max-width:1240px;margin:0 auto;padding:0 clamp(24px,4vw,48px) 100px}
+    .app{max-width:1320px;margin:0 auto;padding:0 clamp(24px,4vw,48px) 100px}
 
     /* ===== TOP BAR ===== */
-    .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);margin:0 calc(-1 * clamp(24px,4vw,48px));padding:0 clamp(24px,4vw,48px)}
-    .topbar-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;height:56px;gap:12px}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);margin:0 calc(-1 * clamp(24px,4vw,48px));padding:0}
+    .topbar-inner{max-width:1320px;margin:0 auto;padding:0 clamp(24px,4vw,48px);display:flex;align-items:center;height:56px;gap:12px}
     .topbar-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:var(--primary);cursor:pointer;user-select:none}
     .topbar-back{display:none;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--text2);background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:8px;transition:.15s}
     .topbar-back:hover{background:var(--border2);color:var(--text)}
