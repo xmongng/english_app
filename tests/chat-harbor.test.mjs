@@ -25,6 +25,7 @@ test('TokenHarbor uses both free models and falls back on 429', async () => {
     process.env.HARBOR_BASE_URL = 'https://tokenharbor.ai';
 
     assert.deepStrictEqual(modelsFor('import', 'harbor'), ['deepseek-v4.1-flash:free', 'mimo-v2.6-flash:free']);
+    assert.deepStrictEqual(modelsFor('writing', 'harbor'), ['deepseek-v4.1-flash:free', 'mimo-v2.6-flash:free']);
     assert.deepStrictEqual(modelsFor('chat', 'harbor'), ['mimo-v2.6-flash:free', 'deepseek-v4.1-flash:free']);
 
     const calls = [];

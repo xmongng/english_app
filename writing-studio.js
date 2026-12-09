@@ -505,6 +505,7 @@
     modeRender();
     count();
     el('wsFeedback')?.classList.add('hidden');
+    el('wsAiPanel')?.classList.add('hidden');
     save();
     stats();
     renderStudy();
@@ -685,11 +686,13 @@
                       <small class="ws-muted" id="wsSaveState">Saved locally</small>
                     </div>
                     <div class="ws-actionrow">
-                      <button type="button" class="btn btn-p btn-sm" id="wsComplete">Log practice session</button>
+                      <button type="button" class="btn btn-p btn-sm" id="wsAiCheck">AI Check &amp; Coach</button>
+                      <button type="button" class="btn btn-s btn-sm" id="wsComplete">Log practice session</button>
                       <button type="button" class="btn btn-s btn-sm" id="wsCompare">Compare with model</button>
                       <button type="button" class="btn btn-ghost btn-sm" id="wsClear">Clear draft</button>
                     </div>
                     <div class="ws-feedback hidden" id="wsFeedback"></div>
+                    <div class="ws-ai-panel hidden" id="wsAiPanel"></div>
                   </section>
 
                   <details class="ws-extra" id="wsLogicDetails">
@@ -819,6 +822,190 @@
       }
       msg += 'For recall or independent writing, different wording is fine. Check meaning, data accuracy and grammar yourself.';
       feedback(msg);
+    };
+
+    const WRITING_COACH_SYSTEM_PROMPT = `You are a supportive IELTS Academic Writing Task 1 coach.
+Target standard: natural, clear, accurate IELTS Band 7.5 — NEVER stiff, robotic, archaic, or over-complicated (avoid forced Band 9 thesaurus words like "myriad", "ubiquitous", "exponentially skyrocketed").
+Focus on:
+1. Accurate grammar (tense, passive voice, prepositions like from/to/by/at, singular/plural agreement, articles).
+2. Accurate data & chart comparison without inventing unsupported claims.
+3. Natural, concise Band 7.5 phrasing and smooth sentence flow.
+4. Helping the learner master reusable sentence patterns and create their own sentences.
+
+Return ONLY valid JSON (no markdown fences, no commentary) with this exact shape:
+{
+  "estimatedBand": "e.g. 6.5 - 7.0",
+  "summary": "1-2 encouraging sentences on clarity, task achievement, and naturalness.",
+  "strengths": ["1-2 specific things done well"],
+  "errors": [{"original": "exact snippet", "fix": "natural Band 7.5 fix", "reason": "concise rule"}],
+  "naturalUpgrades": [{"original": "stiff or wordy phrase", "better": "natural Band 7.5 phrase", "why": "brief reason"}],
+  "patternDrills": [{"pattern": "reusable frame with [placeholders]", "example": "one natural example for this task", "tryPrompt": "short prompt for learner to write their own sentence"}],
+  "revisedVersion": "Natural Band 7.5 revision preserving the learner's own ideas and voice."
+}`;
+
+    const PATTERN_CHECK_SYSTEM_PROMPT = `You are an IELTS Writing Task 1 coach checking ONE practice sentence written by a learner.
+Target standard: natural, clear IELTS Band 7.5 (not stiff or over-academic).
+Return ONLY valid JSON:
+{
+  "ok": true or false,
+  "feedback": "1-2 concise sentences praising what works or explaining any grammar/naturalness issue.",
+  "improvedSentence": "Natural Band 7.5 version of their sentence."
+}`;
+
+    async function callWritingAI(messages, maxTokens = 2200) {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task: 'writing', expectJson: true, messages, temperature: 0.25, max_tokens: maxTokens }),
+        signal: AbortSignal.timeout(45000)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `AI error ${res.status}`);
+      const content = data.choices?.[0]?.message?.content || '';
+      const clean = String(content).replace(/<think>[\s\S]*?<\/think>/gi, '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+      return { parsed: JSON.parse(clean), model: res.headers.get('X-AI-Model') || 'deepseek-v4.1-flash:free' };
+    }
+
+    function appendToJournal(line) {
+      const notesEl = el('wsNotes');
+      if (!notesEl || !current) return;
+      const existing = notesEl.value.trim();
+      if (existing.includes(line)) return;
+      notesEl.value = existing ? existing + '\n' + line : line;
+      state.notes[current.id] = notesEl.value;
+      save();
+    }
+
+    function renderAiCoach(result, modelName) {
+      const panel = el('wsAiPanel');
+      if (!panel) return;
+      const strengths = Array.isArray(result.strengths) ? result.strengths : [];
+      const errors = Array.isArray(result.errors) ? result.errors : [];
+      const upgrades = Array.isArray(result.naturalUpgrades) ? result.naturalUpgrades : [];
+      const drills = Array.isArray(result.patternDrills) ? result.patternDrills : [];
+
+      panel.innerHTML = `
+        <div class="ws-ai-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="ws-ai-band">Band 7.5 Coach · ${esc(result.estimatedBand || 'Review')}</span>
+            <span class="ws-ai-model">Model: ${esc(modelName)}</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="wsAiClose">Close</button>
+        </div>
+        <div style="font-size:13px;line-height:1.6;color:var(--text)">${esc(result.summary || '')}</div>
+        ${strengths.length ? `<div class="ws-ai-section"><h4>What works well</h4><div class="ws-ai-list">${strengths.map(s => `<div class="ws-ai-item">✓ ${esc(s)}</div>`).join('')}</div></div>` : ''}
+        <div class="ws-ai-section">
+          <h4>Errors &amp; fixes (${errors.length})</h4>
+          ${errors.length ? `<div class="ws-ai-list">${errors.map((er, idx) => `
+            <div class="ws-ai-item">
+              <div class="ws-ai-diff"><span class="ws-ai-bad">${esc(er.original)}</span> → <span class="ws-ai-good">${esc(er.fix)}</span></div>
+              <div class="ws-muted" style="font-size:12px">${esc(er.reason)}</div>
+              <button type="button" class="btn btn-ghost btn-sm" data-save-err="${idx}" style="margin-top:6px;padding:4px 8px;font-size:11px">+ Save to Mistake journal</button>
+            </div>`).join('')}</div>` : `<div class="ws-ai-item">No clear grammar or data errors found.</div>`}
+        </div>
+        ${upgrades.length ? `<div class="ws-ai-section">
+          <h4>Make it sound more natural (Band 7.5)</h4>
+          <div class="ws-ai-list">${upgrades.map(u => `
+            <div class="ws-ai-item">
+              <div class="ws-ai-diff"><span class="ws-muted">${esc(u.original)}</span> → <span class="ws-ai-good">${esc(u.better)}</span></div>
+              <div class="ws-muted" style="font-size:12px">${esc(u.why)}</div>
+            </div>`).join('')}</div>
+        </div>` : ''}
+        ${drills.length ? `<div class="ws-ai-section">
+          <h4>Master these sentence patterns &amp; write your own</h4>
+          <div class="ws-ai-list">${drills.map((dr, idx) => `
+            <div class="ws-pattern-card" data-pattern-idx="${idx}">
+              <div class="ws-pattern-frame">${esc(dr.pattern)}</div>
+              <div style="font-size:12px;color:var(--text2)"><b>Example:</b> ${esc(dr.example)}</div>
+              <div style="font-size:12px;color:var(--muted)"><b>Your turn:</b> ${esc(dr.tryPrompt)}</div>
+              <div class="ws-pattern-try">
+                <input type="text" class="input" data-pattern-in="${idx}" placeholder="Write your own sentence using this pattern…">
+                <button type="button" class="btn btn-s btn-sm" data-pattern-check="${idx}">Check</button>
+              </div>
+              <div class="ws-pattern-fb hidden" data-pattern-fb="${idx}"></div>
+            </div>`).join('')}</div>
+        </div>` : ''}
+        ${result.revisedVersion ? `<div class="ws-ai-section">
+          <div class="ws-toolbar" style="margin:0 0 6px"><h4 style="margin:0">Natural Band 7.5 revision of your draft</h4><button type="button" class="btn btn-ghost btn-sm" id="wsCopyRevision">Copy</button></div>
+          <div class="ws-ai-revision" id="wsRevisionText">${esc(result.revisedVersion)}</div>
+        </div>` : ''}
+      `;
+      panel.classList.remove('hidden');
+
+      el('wsAiClose').onclick = () => panel.classList.add('hidden');
+      panel.querySelectorAll('[data-save-err]').forEach(btn => {
+        btn.onclick = () => {
+          const er = errors[+btn.dataset.saveErr];
+          if (!er) return;
+          appendToJournal(`${er.original} → ${er.fix} (${er.reason})`);
+          btn.textContent = 'Saved ✓';
+          btn.disabled = true;
+        };
+      });
+      if (el('wsCopyRevision')) {
+        el('wsCopyRevision').onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(result.revisedVersion);
+            el('wsCopyRevision').textContent = 'Copied ✓';
+            setTimeout(() => { if (el('wsCopyRevision')) el('wsCopyRevision').textContent = 'Copy'; }, 900);
+          } catch {}
+        };
+      }
+      panel.querySelectorAll('[data-pattern-check]').forEach(btn => {
+        btn.onclick = async () => {
+          const idx = +btn.dataset.patternCheck;
+          const inp = panel.querySelector(`[data-pattern-in="${idx}"]`);
+          const fb = panel.querySelector(`[data-pattern-fb="${idx}"]`);
+          const sentence = inp?.value.trim() || '';
+          if (!sentence) { inp?.focus(); return; }
+          btn.disabled = true;
+          fb.classList.remove('hidden', 'bad');
+          fb.textContent = 'Checking your sentence…';
+          try {
+            const { parsed } = await callWritingAI([
+              { role: 'system', content: PATTERN_CHECK_SYSTEM_PROMPT },
+              { role: 'user', content: JSON.stringify({ taskTitle: current.title, targetPattern: drills[idx].pattern, learnerSentence: sentence }) }
+            ], 600);
+            fb.classList.toggle('bad', !parsed.ok);
+            fb.innerHTML = `<strong>${parsed.ok ? 'Natural Band 7.5!' : 'Needs adjustment:'}</strong> ${esc(parsed.feedback || '')}${parsed.improvedSentence ? `<br><b>Suggested:</b> ${esc(parsed.improvedSentence)}` : ''}`;
+          } catch (err) {
+            fb.classList.add('bad');
+            fb.textContent = err.message || 'Could not check sentence.';
+          } finally {
+            btn.disabled = false;
+          }
+        };
+      });
+    }
+
+    el('wsAiCheck').onclick = async () => {
+      const draft = el('wsDraft')?.value.trim() || '';
+      if (!draft) { feedback('Write at least one sentence before running AI Check & Coach.'); return; }
+      const btn = el('wsAiCheck');
+      const panel = el('wsAiPanel');
+      btn.disabled = true;
+      btn.textContent = 'Checking…';
+      panel.classList.remove('hidden');
+      panel.innerHTML = '<div class="ws-muted">DeepSeek AI is reviewing your draft for natural Band 7.5 grammar, data accuracy, and sentence patterns…</div>';
+      try {
+        const payload = {
+          exercise: current.title,
+          prompt: el('wsPrompt')?.textContent || current.prompt || '',
+          mode: state.mode,
+          chartData: state.lib === 'original' ? current.data : undefined,
+          learnerDraft: draft
+        };
+        const { parsed, model } = await callWritingAI([
+          { role: 'system', content: WRITING_COACH_SYSTEM_PROMPT },
+          { role: 'user', content: JSON.stringify(payload) }
+        ], 2200);
+        renderAiCoach(parsed, model);
+      } catch (err) {
+        panel.innerHTML = `<div style="color:var(--coral);font-size:13px">AI Coach unavailable: ${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'AI Check & Coach';
+      }
     };
     el('wsExport').onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
