@@ -1605,7 +1605,6 @@ let customTopics=safeParse(localStorage.getItem('customTopics'),[]);
 let activity=null; // null | 'flash' | 'recall' | 'match' | 'compose' | 'speed'
 let flashFlipped=false;
 let flashReverse=false;
-let flashRated=false;
 let flashTurns=0;
 let quizSession=null;
 let matchingSession=null;
@@ -2547,6 +2546,16 @@ async function initApp(){
     if (document.hidden && window.speechSynthesis) {
       speechSynthesis.cancel();
     }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (currentMainTab !== 'learn' || !currentDayId || !['flash', 'recall'].includes(activity)) return;
+    if (!$('#modalBg')?.classList.contains('hidden')) return;
+    if (document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')) return;
+    event.preventDefault();
+    if (event.key === 'ArrowLeft') prevW();
+    else nextW();
   });
 }
 
@@ -3650,7 +3659,7 @@ function renderMistakesTab(day){const ms=dayMistakes(day.id);if(!ms.length)retur
 function startActivity(act){
   const day=getDay(currentDayId);
   if(!day||day.words.length===0){toast('Add some words first');return}
-  activity=act;wIdx=0;flashFlipped=false;flashRated=false;
+  activity=act;wIdx=0;flashFlipped=false;
   if(act==='match')startMatchingSession(day);
   if(act==='speed')startQuizSession(day);
   renderDay();
@@ -3668,10 +3677,10 @@ function finishSmartReviewSession(){
 function nextW(){
   const d=getDay(currentDayId);if(!d)return;
   if(currentDayId==='r:smart'&&wIdx>=d.words.length-1){finishSmartReviewSession();return}
-  clearReviewCaches();flashFlipped=false;flashRated=false;wIdx=(wIdx+1)%d.words.length;renderDay()
+  clearReviewCaches();flashFlipped=false;wIdx=(wIdx+1)%d.words.length;renderDay()
 }
-function prevW(){const d=getDay(currentDayId);if(!d)return;clearReviewCaches();flashFlipped=false;flashRated=false;wIdx=(wIdx-1+d.words.length)%d.words.length;renderDay()}
-function randW(){const d=getDay(currentDayId);if(!d||d.words.length<2)return;clearReviewCaches();flashFlipped=false;flashRated=false;let n;do{n=Math.floor(Math.random()*d.words.length)}while(n===wIdx);wIdx=n;renderDay()}
+function prevW(){const d=getDay(currentDayId);if(!d)return;clearReviewCaches();flashFlipped=false;wIdx=(wIdx-1+d.words.length)%d.words.length;renderDay()}
+function randW(){const d=getDay(currentDayId);if(!d||d.words.length<2)return;clearReviewCaches();flashFlipped=false;let n;do{n=Math.floor(Math.random()*d.words.length)}while(n===wIdx);wIdx=n;renderDay()}
 
 async function markPractice(ok,extra={}){
   const w=curWord();if(!w)return false;
@@ -3765,9 +3774,9 @@ function exNav(){
 
 function toggleFlashCard(){
   flashFlipped=!flashFlipped;
+  if(flashFlipped)flashTurns++;
   const card=$('#practiceCard');
   card?.classList.toggle('flipped',flashFlipped);
-  $('#flashRatings')?.classList.toggle('hidden',!flashFlipped&& !flashRated);
 }
 function showRecallHint(){
   const w=curWord();if(!w)return;
@@ -3775,29 +3784,6 @@ function showRecallHint(){
   const fb=$('#recallFb');if(fb){fb.className='feedback';fb.textContent=`Hint: ${hint}`}
 }
 function setFlashReverse(checked){flashReverse=checked;flashFlipped=false;renderDay()}
-async function rateFlash(level){
-  if(flashRated||!flashFlipped)return;
-  flashRated=true;flashTurns++;
-  const w=curWord();
-  const meta=reviewMetaFor(w.en,true);
-  if(level==='hard'){
-    await markPractice(false);
-  }else{
-    const recorded=await markPractice(true);
-    if(level==='easy'&&recorded){
-      meta.level=Math.min(REVIEW_INTERVALS.length,Math.max(2,meta.level||0));
-      meta.intervalDays=REVIEW_INTERVALS[meta.level-1];
-      meta.nextReviewAt=addReviewDays(meta.intervalDays);
-      save();
-    }
-  }
-  const d=getDay(currentDayId);
-  if(d?.words?.length>1){
-    const weighted=d.words.map((word,index)=>({index,priority:reviewPriority(word)})).filter(item=>item.index!==wIdx).sort((a,b)=>b.priority-a.priority);
-    wIdx=weighted[0]?.index??((wIdx+1)%d.words.length);
-  }
-  flashFlipped=false;flashRated=false;renderDay();
-}
 function startQuizSession(day){
   const questions=[...day.words].sort((a,b)=>reviewPriority(b)-reviewPriority(a)).slice(0,Math.min(10,day.words.length));
   quizSession={questions,index:0,score:0,answered:false,lastCorrect:null,options:[]};
@@ -3861,9 +3847,7 @@ function renderExercise(){
         <div class="practice-face"><small>${flashReverse?'Vietnamese meaning':'English word or phrase'}</small><strong>${esc(flashReverse?vi||w.meaning:w.en)}</strong><p>Click or press Enter to reveal</p></div>
         <div class="practice-face back"><small>${flashReverse?'English word or phrase':'Vietnamese meaning'}</small><strong>${esc(flashReverse?w.en:vi||w.meaning)}</strong>${w.example?`<p>${esc(w.example)}</p>`:''}</div>
       </div></div>
-      <p class="practice-help">Reveal the answer, then rate how well you remembered it.</p>
-      <div id="flashRatings" class="rating-actions ${flashFlipped?'':'hidden'}"><button class="btn btn-d" onclick="rateFlash('hard')">Forgot</button><button class="btn btn-s" onclick="rateFlash('good')">Hard</button><button class="btn btn-p" onclick="rateFlash('easy')">Easy</button></div>
-      <div class="ex-actions" style="justify-content:center"><button class="btn btn-s btn-sm" onclick="speak(decodeURIComponent('${encodeURIComponent(w.en)}'))">Listen</button><button class="btn btn-ghost btn-sm" onclick="askTutorAbout(decodeURIComponent('${encodeURIComponent(w.en)}'))">Ask AI Tutor</button></div>
+      <div class="ex-actions" style="justify-content:center;margin-top:16px"><button class="btn btn-s btn-sm" onclick="speak(decodeURIComponent('${encodeURIComponent(w.en)}'))">Listen</button><button class="btn btn-ghost btn-sm" onclick="askTutorAbout(decodeURIComponent('${encodeURIComponent(w.en)}'))">Ask AI Tutor</button></div>
       ${exNav()}`;
   }
 
