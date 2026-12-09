@@ -43,4 +43,9 @@ test('WritingStudio is wired on the front page and uses app theme', () => {
   assert.match(appHtml, /<script src="writing-studio\.js"><\/script>/);
   assert.match(serverSrc, /\/writing-studio\.js/);
   assert.match(themeCss, /\.ws-shell\s*\{/);
+  assert.match(themeCss, /\.ws-alt-chip\s*\{/);
+  assert.match(appHtml, /WRITING STUDIO CONTEXT/);
+  const studio = loadStudio();
+  const ctx = studio.getContext();
+  assert.ok(ctx.lessonTitle && ctx.category && ctx.currentDrill);
 });

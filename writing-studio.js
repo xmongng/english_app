@@ -379,8 +379,36 @@
       const fb = el('wsDrillFeedback');
       if (!fb) return;
       const good = entry.status === 'match', revealed = entry.status === 'reveal', same = entry.status === 'same';
+      const statusText = good
+        ? 'Correct — a recognised alternative.'
+        : revealed
+          ? 'Study these alternatives, then try again from memory.'
+          : same
+            ? 'This repeats the original expression. Try one of the alternatives below.'
+            : 'Not in the answer bank — review meaning and grammar.';
       fb.className = 'ws-phrase-result ' + (good ? 'good' : revealed ? 'neutral' : '');
-      fb.innerHTML = `<strong>${good ? 'Correct — a recognised alternative.' : revealed ? 'Study these alternatives, then try again from memory.' : same ? 'This repeats the original expression. Try a different one.' : 'Not in the answer bank — review meaning and grammar.'}</strong>${entry.text.trim() ? `<p style="margin-top:8px">Your sentence: ${esc(pre)}<b>${esc(entry.text)}</b>${esc(post)}</p>` : ''}<p style="margin-top:8px"><b>Suggested alternatives:</b> ${accepted.map(esc).join(' · ')}</p><p style="margin-top:8px"><b>Example:</b> ${esc(pre)}<b>${esc(accepted[0])}</b>${esc(post)}</p><p style="margin-top:8px"><b>Grammar:</b> ${esc(note)}</p>`;
+      fb.innerHTML = `
+        <div class="ws-fb-status">${statusText}</div>
+        ${entry.text.trim() ? `<div class="ws-fb-row"><span class="ws-fb-tag">Your sentence</span><span>${esc(pre)}<mark class="ws-fb-mark">${esc(entry.text)}</mark>${esc(post)}</span></div>` : ''}
+        <div class="ws-fb-row">
+          <span class="ws-fb-tag">Suggested alternatives (click to try)</span>
+          <div class="ws-alt-chips">${accepted.map(a => `<button type="button" class="ws-alt-chip" data-use-alt="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+        </div>
+        <div class="ws-fb-row"><span class="ws-fb-tag">Example</span><span>${esc(pre)}<span class="ws-fb-highlight">${esc(accepted[0])}</span>${esc(post)}</span></div>
+        <div class="ws-fb-row"><span class="ws-fb-tag">Grammar</span><span>${esc(note)}</span></div>
+      `;
+      fb.querySelectorAll('[data-use-alt]').forEach(chip => {
+        chip.onclick = () => {
+          const val = chip.getAttribute('data-use-alt') || '';
+          if (input) {
+            input.value = val;
+            entry.text = val;
+            entry.status = '';
+            save();
+            input.focus();
+          }
+        };
+      });
     }
     const form = el('wsDrillForm');
     if (form) {
@@ -1062,9 +1090,41 @@ Return ONLY valid JSON:
     interval = null;
   }
 
+  function getContext() {
+    const category = [...CATS, 'General skills'][state.cat] || 'General skills';
+    const e = current || list()[0] || EX[0];
+    const src = state.lib === 'source';
+    const example = src ? (EX.find(x => x.cat === e.cat) || EX[0]) : e;
+    const items = drillItems();
+    const d = items[drillIndex()];
+    const drillEntryData = drillEntry(drillIndex());
+    return {
+      category,
+      studyMode: state.study,
+      practiceMode: state.mode,
+      lessonTitle: e?.title || '',
+      prompt: e?.prompt || '',
+      chartData: src ? null : e?.data,
+      logic: src ? sourceGuides[e.cat] : example?.logic || [],
+      phrases: example?.phrases || [],
+      model: src ? (state.refs[e.id] || '') : (e?.model || ''),
+      draft: state.drafts[e?.id] || '',
+      notes: state.notes[e?.id] || '',
+      currentDrill: d ? {
+        skill: d[0],
+        sentence: `${d[1]}[${d[2]}]${d[3]}`,
+        cue: d[2],
+        acceptedAlternatives: d[4].split('|'),
+        grammarNote: d[5],
+        learnerInput: drillEntryData?.text || ''
+      } : null
+    };
+  }
+
   root.WritingStudio = {
     render,
     stop,
+    getContext,
     _internal: { CATS, EX, SOURCES, DRILLS, normPhrase, tokens, lev, visual }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
