@@ -39,11 +39,11 @@
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Inter',system-ui,sans-serif;background:#f8fafc;color:var(--text);min-height:100vh}
-    .app{max-width:1460px;margin:0 auto;padding:0 28px 100px}
+    .app{max-width:1240px;margin:0 auto;padding:0 clamp(24px,4vw,48px) 100px}
 
     /* ===== TOP BAR ===== */
-    .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);margin:0 -28px;padding:0 28px}
-    .topbar-inner{max-width:1460px;margin:0 auto;display:flex;align-items:center;height:56px;gap:12px}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);margin:0 calc(-1 * clamp(24px,4vw,48px));padding:0 clamp(24px,4vw,48px)}
+    .topbar-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;height:56px;gap:12px}
     .topbar-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:var(--primary);cursor:pointer;user-select:none}
     .topbar-back{display:none;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--text2);background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:8px;transition:.15s}
     .topbar-back:hover{background:var(--border2);color:var(--text)}
@@ -151,7 +151,7 @@
 
     /* Activity Cards */
     .section-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
-    .activities-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:28px}
+    .activities-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:28px}
     .activity-card{border-radius:var(--r-lg);padding:18px;cursor:pointer;transition:.2s;border:2px solid transparent;position:relative;overflow:hidden}
     .activity-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
     .activity-card:active{transform:translateY(0)}
