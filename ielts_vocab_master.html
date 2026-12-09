@@ -3861,17 +3861,22 @@ function renderExercise(){
   }
 
   else if(activity==='recall'){
-    h+=`<div class="ex-label" style="background:var(--sky-soft);color:var(--sky)">Recall Challenge</div>
-      ${vi?`<div class="ex-trans">${vi}</div>`:''}
-      ${w.meaning && w.meaning !== vi?`<p class="ex-meaning" style="margin-bottom:16px">${w.meaning}</p>`:''}
-      <div class="form-group"><input class="input" id="recallIn" placeholder="Type the English word or phrase..." autocomplete="off"/></div>
+    h+=`<div class="recall-wrap">
+      <div class="ex-label" style="background:var(--sky-soft);color:var(--sky)">Recall Challenge</div>
+      <div class="recall-prompt-card">
+        <div class="recall-prompt-label">Translate to English</div>
+        ${vi?`<div class="ex-trans">${vi}</div>`:''}
+        ${w.meaning && w.meaning !== vi?`<p class="ex-meaning">${w.meaning}</p>`:''}
+      </div>
+      <div class="form-group recall-input-box"><input class="input" id="recallIn" placeholder="Type the English word or phrase..." autocomplete="off"/></div>
       <div class="ex-actions">
         <button class="btn btn-p btn-sm" id="recallCheck">Check</button>
         <button class="btn btn-s btn-sm" onclick="showRecallHint()">Hint</button>
         <button class="btn btn-ghost btn-sm" onclick="document.getElementById('recallFb').innerHTML='Answer: <mark>${w.en}</mark>'">Reveal</button>
         <button class="btn btn-s btn-sm" onclick="speak('${w.en.replace(/'/g,"\\'")}')">Hint Sound</button>
       </div>
-      <div class="feedback" id="recallFb"></div>${exNav()}`;
+      <div class="feedback" id="recallFb"></div>${exNav()}
+    </div>`;
   }
 
   else if(activity==='match'){

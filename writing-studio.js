@@ -632,7 +632,7 @@
               <div class="ws-mode-hint" id="wsModehint"></div>
 
               <div class="ws-workspace">
-                <div class="ws-stack">
+                <div class="ws-stack ws-ref-col">
                   <section class="ws-panel">
                     <div class="ws-label" id="wsOrigin"></div>
                     <h3 id="wsLessonTitle" style="font-size:18px"></h3>
@@ -650,6 +650,26 @@
                     <small class="ws-muted" id="wsChartNote" style="display:block;margin-top:8px"></small>
                   </section>
 
+                  <section class="ws-panel">
+                    <div class="ws-toolbar">
+                      <div>
+                        <div class="ws-label">Reference answer</div>
+                        <h3 id="wsModelHeading" style="font-size:16px">Model report</h3>
+                      </div>
+                      <button type="button" class="btn btn-s btn-sm" id="wsToggleModel">Hide model</button>
+                    </div>
+                    <div id="wsModelArea">
+                      <div class="hidden" id="wsSourceRef">
+                        <small class="ws-muted" style="display:block;margin-bottom:8px">Open the original lesson to read its chart and answer. You may add your own permitted reference text below; it stays in this browser.</small>
+                        <textarea class="ws-refinput" id="wsReference" placeholder="Add your reference text here…"></textarea>
+                      </div>
+                      <div class="ws-model" id="wsModelText"></div>
+                    </div>
+                    <div class="ws-model-hidden hidden" id="wsModelHidden">Model hidden. Try to write from memory first.</div>
+                  </section>
+                </div>
+
+                <div class="ws-stack">
                   <section class="ws-panel">
                     <div class="ws-label">Your writing</div>
                     <div class="ws-toolbar">
@@ -672,34 +692,6 @@
                     <div class="ws-feedback hidden" id="wsFeedback"></div>
                   </section>
 
-                  <details class="ws-extra">
-                    <summary>Mistake journal</summary>
-                    <section class="ws-panel">
-                      <small class="ws-muted" style="display:block;margin-bottom:8px">Write your error → corrected sentence → rule.</small>
-                      <textarea class="ws-refinput" id="wsNotes" placeholder="Example: increased of 10% → increased by 10 percentage points…"></textarea>
-                    </section>
-                  </details>
-                </div>
-
-                <div class="ws-stack">
-                  <section class="ws-panel">
-                    <div class="ws-toolbar">
-                      <div>
-                        <div class="ws-label">Reference answer</div>
-                        <h3 id="wsModelHeading" style="font-size:16px">Model report</h3>
-                      </div>
-                      <button type="button" class="btn btn-s btn-sm" id="wsToggleModel">Hide model</button>
-                    </div>
-                    <div id="wsModelArea">
-                      <div class="hidden" id="wsSourceRef">
-                        <small class="ws-muted" style="display:block;margin-bottom:8px">Open the original lesson to read its chart and answer. You may add your own permitted reference text below; it stays in this browser.</small>
-                        <textarea class="ws-refinput" id="wsReference" placeholder="Add your reference text here…"></textarea>
-                      </div>
-                      <div class="ws-model" id="wsModelText"></div>
-                    </div>
-                    <div class="ws-model-hidden hidden" id="wsModelHidden">Model hidden. Try to write from memory first.</div>
-                  </section>
-
                   <details class="ws-extra" id="wsLogicDetails">
                     <summary>Writing hints &amp; paragraph plan</summary>
                     <section class="ws-panel" id="wsLogicPanel">
@@ -718,6 +710,14 @@
                     <section class="ws-panel">
                       <div class="ws-checks" id="wsChecks"></div>
                       <small class="ws-muted">These checks and text similarity are practice aids, not an IELTS band score.</small>
+                    </section>
+                  </details>
+
+                  <details class="ws-extra">
+                    <summary>Mistake journal</summary>
+                    <section class="ws-panel">
+                      <small class="ws-muted" style="display:block;margin-bottom:8px">Write your error → corrected sentence → rule.</small>
+                      <textarea class="ws-refinput" id="wsNotes" placeholder="Example: increased of 10% → increased by 10 percentage points…"></textarea>
                     </section>
                   </details>
                 </div>
