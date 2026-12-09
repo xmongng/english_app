@@ -117,7 +117,7 @@ h1,h2,h3,h4 {letter-spacing:-.025em;line-height:1.3}
 .shooter-stats {display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:13px;font-weight:600;color:var(--text2)}
 .shooter-stats strong {color:var(--text);font-variant-numeric:tabular-nums;font-weight:700}
 .shooter-hearts {letter-spacing:2px;font-size:14px}
-.shooter-stage {position:relative;width:100%;height:390px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#222e35}
+.shooter-stage {position:relative;width:100%;height:500px;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:#1b2830}
 #shooterCanvas {display:block;width:100%;height:100%;cursor:text;touch-action:manipulation}
 .shooter-toast {pointer-events:none;opacity:0;transition:opacity .2s;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);border:1px solid var(--border);font-size:12px;font-weight:600;padding:6px 14px;border-radius:99px;box-shadow:var(--shadow-md)}
 .shooter-toast.show {opacity:1}
@@ -144,7 +144,7 @@ h1,h2,h3,h4 {letter-spacing:-.025em;line-height:1.3}
 @keyframes shooterShake {0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-4px)}}
 .shooter-shake {animation:shooterShake .28s ease}
 @media(max-width:620px) {
-  .shooter-stage {height:330px}
+  .shooter-stage {height:400px}
   .shooter-input-row {flex-direction:column}
 }
 
@@ -183,12 +183,12 @@ h1,h2,h3,h4 {letter-spacing:-.025em;line-height:1.3}
 .ws-source-picker #wsLibrary button {text-align:left;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:transparent;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer}
 .ws-source-picker #wsLibrary button.active,.ws-source-picker #wsLibrary button:hover {background:var(--primary-soft);color:var(--primary)}
 .ws-mode-hint {margin:10px 0 16px;color:var(--text2);font-size:13px}
-.ws-workspace {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr);gap:16px;align-items:start}
+.ws-workspace {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:20px;align-items:start}
 .ws-stack {display:grid;gap:16px}
 .ws-toolbar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:8px 0}
 .ws-prompt {font-size:14px;color:var(--text2);line-height:1.65;margin:8px 0 14px}
-.ws-chart {border:1px solid var(--border);background:#fafaf7;padding:12px;border-radius:12px;overflow:auto}
-.ws-chart svg {width:100%;height:auto;display:block;min-width:260px}
+.ws-chart {border:1px solid var(--border);background:#fafaf7;padding:18px;border-radius:12px;overflow:auto;min-height:310px}
+.ws-chart svg {width:100%;height:auto;max-height:460px;display:block;min-width:260px}
 .ws-chart table {border-collapse:collapse;width:100%;font-size:13px}
 .ws-chart th,.ws-chart td {padding:9px 10px;text-align:center;border:1px solid var(--border)}
 .ws-chart th {background:var(--primary-soft);color:var(--primary);font-weight:700}
@@ -230,7 +230,7 @@ h1,h2,h3,h4 {letter-spacing:-.025em;line-height:1.3}
 .ws-bank-group:last-child {border-bottom:0}
 .ws-bank-cue {font-weight:700;font-size:13px;color:var(--text)}
 .ws-bank-alts {color:var(--primary);font-size:12px;margin-top:4px;font-weight:600}
-.ws-drill-chart svg {max-height:230px}
+.ws-drill-chart svg {max-height:340px}
 .ws-note {background:var(--gold-soft);border:1px solid rgba(118,98,62,.25);padding:10px 12px;border-radius:9px;font-size:13px;color:var(--gold);margin:10px 0}
 .ws-foot {font-size:12px;color:var(--muted);padding:8px 0 4px}
 .ws-foot a {color:var(--primary)}

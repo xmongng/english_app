@@ -167,16 +167,25 @@
     state.toastTimer = setTimeout(() => t.classList.remove('show'), 1300);
   }
 
+  const TARGET_COLORS = [
+    { border: '#3fa882', badge: '#edf8f3', glow: 'rgba(63, 168, 130, 0.45)', accent: '#3fa882' },
+    { border: '#e5a93c', badge: '#fdf6e7', glow: 'rgba(229, 169, 60, 0.45)', accent: '#e5a93c' },
+    { border: '#4ba3c7', badge: '#ecf7fb', glow: 'rgba(75, 163, 199, 0.45)', accent: '#4ba3c7' },
+    { border: '#9b82d6', badge: '#f3effb', glow: 'rgba(155, 130, 214, 0.45)', accent: '#9b82d6' },
+    { border: '#e07a6f', badge: '#fdf0ee', glow: 'rgba(224, 122, 111, 0.45)', accent: '#e07a6f' }
+  ];
+
   function spawnTarget() {
     const pool = getWordPool();
     const activeIds = new Set(state.targets.map(t => t.item.id));
     const candidates = pool.filter(w => !activeIds.has(w.id));
     const source = candidates.length ? candidates : pool;
     const item = source[Math.floor(Math.random() * source.length)];
-    const w = state.canvas.width || 700;
-    const pad = 90;
-    const x = pad + Math.random() * Math.max(40, w - pad * 2);
+    const w = state.canvas.width || 900;
+    const pad = 130;
+    const x = pad + Math.random() * Math.max(60, w - pad * 2);
     const mult = speedMultiplier() * (1 + (state.wave - 1) * 0.1);
+    const theme = TARGET_COLORS[Math.floor(Math.random() * TARGET_COLORS.length)];
     let displayLabel = item.vi;
     if (state.mode === 'en2vi') displayLabel = item.en;
     else if (state.mode === 'audio2en') displayLabel = 'Listen & Type';
@@ -185,9 +194,10 @@
       item,
       displayLabel,
       validAnswers: validAnswersFor(item, state.mode),
+      theme,
       x,
-      y: -28,
-      vx: (Math.random() - 0.5) * 18 * mult,
+      y: -34,
+      vx: (Math.random() - 0.5) * 20 * mult,
       vy: (26 + Math.random() * 11) * mult,
       wobble: Math.random() * Math.PI * 2
     });
@@ -329,18 +339,19 @@
 
     const startX = state.canvas.width / 2;
     const startY = state.canvas.height - 24;
-    state.lasers.push({ x1: startX, y1: startY, x2: target.x, y2: target.y, life: 1 });
+    const beamColor = target.theme?.accent || '#4ba3c7';
+    state.lasers.push({ x1: startX, y1: startY, x2: target.x, y2: target.y, color: beamColor, life: 1 });
 
-    const particleColors = ['#84c2b3', '#d4b882', '#edf2ee'];
-    for (let i = 0; i < 20; i++) {
+    const particleColors = [beamColor, '#f6c358', '#68d3ad', '#ffffff'];
+    for (let i = 0; i < 28; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 1.6 + Math.random() * 4.5;
+      const sp = 2.0 + Math.random() * 5.2;
       state.particles.push({
         x: target.x,
         y: target.y,
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
-        r: 2.5 + Math.random() * 3,
+        r: 3 + Math.random() * 3.5,
         color: particleColors[i % particleColors.length],
         life: 1
       });
@@ -457,32 +468,37 @@
       ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
     }
 
-    // Calm study-slate canvas background with subtle dot grid
+    // Richer deep slate-teal canvas background with subtle colored ambient dots
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#222e35');
-    grad.addColorStop(1, '#2a3840');
+    grad.addColorStop(0, '#19262e');
+    grad.addColorStop(0.55, '#20313a');
+    grad.addColorStop(1, '#263c44');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = 'rgba(246, 245, 241, 0.06)';
-    for (let gx = 24; gx < w; gx += 36) {
-      for (let gy = 24; gy < h - 44; gy += 36) {
-        ctx.fillRect(gx, gy, 1.5, 1.5);
+    const dotColors = ['rgba(104, 211, 173, 0.11)', 'rgba(229, 169, 60, 0.10)', 'rgba(75, 163, 199, 0.11)'];
+    let dotIdx = 0;
+    for (let gx = 28; gx < w; gx += 42) {
+      for (let gy = 28; gy < h - 48; gy += 42) {
+        ctx.fillStyle = dotColors[(dotIdx++) % dotColors.length];
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.6, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
     // Defense line
-    ctx.strokeStyle = 'rgba(214, 128, 122, 0.48)';
-    ctx.setLineDash([7, 6]);
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(224, 122, 111, 0.58)';
+    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, h - 44);
-    ctx.lineTo(w, h - 44);
+    ctx.moveTo(0, h - 48);
+    ctx.lineTo(w, h - 48);
     ctx.stroke();
     ctx.setLineDash([]);
 
     const tx = w / 2;
-    const ty = h - 20;
+    const ty = h - 22;
 
     for (let i = state.targets.length - 1; i >= 0; i--) {
       const t = state.targets[i];
@@ -491,24 +507,24 @@
       t.y += t.vy * dt;
 
       const labelFont = state.mode === 'en2vi'
-        ? `500 ${t.displayLabel.length > 16 ? 14 : 16}px Georgia, "Times New Roman", serif`
-        : `600 ${t.displayLabel.length > 18 ? 13 : 14}px Manrope, system-ui, sans-serif`;
+        ? `600 ${t.displayLabel.length > 18 ? 16 : 18}px Georgia, "Times New Roman", serif`
+        : `700 ${t.displayLabel.length > 20 ? 15 : 17}px Manrope, system-ui, sans-serif`;
       ctx.font = labelFont;
       const textWidth = ctx.measureText(t.displayLabel).width;
-      const boxW = Math.max(112, Math.min(260, textWidth + 32));
-      const boxH = 40;
+      const boxW = Math.max(150, Math.min(340, textWidth + 44));
+      const boxH = 50;
       const halfW = boxW / 2;
 
-      if (t.x < halfW + 12) { t.x = halfW + 12; t.vx = Math.abs(t.vx); }
-      if (t.x > w - halfW - 12) { t.x = w - halfW - 12; t.vx = -Math.abs(t.vx); }
+      if (t.x < halfW + 14) { t.x = halfW + 14; t.vx = Math.abs(t.vx); }
+      if (t.x > w - halfW - 14) { t.x = w - halfW - 14; t.vx = -Math.abs(t.vx); }
 
-      if (t.y > h - 44) {
+      if (t.y > h - 48) {
         SFX.miss();
         state.hearts -= 1;
         state.combo = 1;
         state.shakeTime = 0.22;
         state.missedWords.push(t.item);
-        state.popups.push({ x: Math.min(w - 90, Math.max(90, t.x)), y: h - 68, text: `Missed: ${t.item.en}`, color: '#e59a94', life: 1.25 });
+        state.popups.push({ x: Math.min(w - 90, Math.max(90, t.x)), y: h - 72, text: `Missed: ${t.item.en}`, color: '#f08b82', life: 1.25 });
         if (state.lockedTarget === t) state.lockedTarget = null;
         state.targets.splice(i, 1);
         updateHUD();
@@ -521,11 +537,12 @@
       }
 
       const isLocked = state.lockedTarget === t;
+      const theme = t.theme || TARGET_COLORS[0];
       if (isLocked) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(212, 184, 130, 0.55)';
-        ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(246, 195, 88, 0.78)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(t.x, t.y);
@@ -534,24 +551,29 @@
       }
 
       ctx.save();
-      ctx.translate(t.x, t.y + Math.sin(t.wobble) * 2);
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
-      ctx.shadowBlur = 10;
+      ctx.translate(t.x, t.y + Math.sin(t.wobble) * 2.5);
+      ctx.shadowColor = isLocked ? 'rgba(246, 195, 88, 0.55)' : theme.glow;
+      ctx.shadowBlur = isLocked ? 18 : 12;
       ctx.shadowOffsetY = 3;
-      drawRoundedRect(ctx, -halfW, -boxH / 2, boxW, boxH, 12);
-      ctx.fillStyle = isLocked ? '#f5f1e8' : '#ffffff';
+      drawRoundedRect(ctx, -halfW, -boxH / 2, boxW, boxH, 14);
+      ctx.fillStyle = isLocked ? '#fff9eb' : theme.badge;
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
-      ctx.strokeStyle = isLocked ? '#b89b64' : '#617b70';
-      ctx.lineWidth = isLocked ? 2.5 : 1.5;
+      ctx.strokeStyle = isLocked ? '#e5a93c' : theme.border;
+      ctx.lineWidth = isLocked ? 3 : 2;
       ctx.stroke();
 
-      ctx.fillStyle = '#26343c';
+      // Left color accent bar inside capsule
+      drawRoundedRect(ctx, -halfW + 6, -boxH / 2 + 8, 5, boxH - 16, 3);
+      ctx.fillStyle = isLocked ? '#e5a93c' : theme.accent;
+      ctx.fill();
+
+      ctx.fillStyle = '#1e2b33';
       ctx.font = labelFont;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(t.displayLabel, 0, 1, boxW - 20);
+      ctx.fillText(t.displayLabel, 4, 1, boxW - 28);
       ctx.restore();
     }
 
@@ -576,8 +598,10 @@
       if (l.life <= 0) { state.lasers.splice(i, 1); continue; }
       ctx.save();
       ctx.globalAlpha = l.life;
-      ctx.strokeStyle = '#84c2b3';
-      ctx.lineWidth = 5 * l.life;
+      ctx.strokeStyle = l.color || '#68d3ad';
+      ctx.lineWidth = 6 * l.life;
+      ctx.shadowColor = l.color || '#68d3ad';
+      ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.moveTo(l.x1, l.y1);
       ctx.lineTo(l.x2, l.y2);

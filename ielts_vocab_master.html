@@ -39,11 +39,11 @@
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     body{font-family:'Inter',system-ui,sans-serif;background:#f8fafc;color:var(--text);min-height:100vh}
-    .app{max-width:1100px;margin:0 auto;padding:0 16px 100px}
+    .app{max-width:1460px;margin:0 auto;padding:0 28px 100px}
 
     /* ===== TOP BAR ===== */
-    .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);margin:0 -16px;padding:0 16px}
-    .topbar-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;height:56px;gap:12px}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);margin:0 -28px;padding:0 28px}
+    .topbar-inner{max-width:1460px;margin:0 auto;display:flex;align-items:center;height:56px;gap:12px}
     .topbar-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:var(--primary);cursor:pointer;user-select:none}
     .topbar-back{display:none;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--text2);background:none;border:none;cursor:pointer;padding:6px 10px;border-radius:8px;transition:.15s}
     .topbar-back:hover{background:var(--border2);color:var(--text)}
@@ -151,7 +151,7 @@
 
     /* Activity Cards */
     .section-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
-    .activities-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:28px}
+    .activities-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:28px}
     .activity-card{border-radius:var(--r-lg);padding:18px;cursor:pointer;transition:.2s;border:2px solid transparent;position:relative;overflow:hidden}
     .activity-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
     .activity-card:active{transform:translateY(0)}
@@ -3527,7 +3527,6 @@ function renderStudyTab(day){
     <div class="activity-card ac-flash" onclick="startActivity('flash')"><div class="activity-icon">★</div><h4>Flashcards</h4><p>Learn deeply</p></div>
     <div class="activity-card ac-recall" onclick="startActivity('recall')"><div class="activity-icon">?</div><h4>Typing Practice</h4><p>Recall the English phrase</p></div>
     <div class="activity-card ac-match" onclick="startActivity('match')"><div class="activity-icon">✓</div><h4>Matching</h4><p>Pair words and meanings</p></div>
-    <div class="activity-card ac-compose" onclick="startActivity('compose')"><div class="activity-icon">✎</div><h4>Sentence Builder</h4><p>AI scoring</p></div>
     <div class="activity-card ac-speed" onclick="startActivity('speed')"><div class="activity-icon">⚡</div><h4>Quiz</h4><p>10 focused questions</p></div>
     <div class="activity-card ac-shooter" onclick="startActivity('shooter')"><div class="activity-icon">◎</div><h4>Word Shooter</h4><p>Type to clear falling words</p></div>
   </div>${guidance}`;
@@ -3644,15 +3643,9 @@ function renderMistakesTab(day){const ms=dayMistakes(day.id);if(!ms.length)retur
 function startActivity(act){
   const day=getDay(currentDayId);
   if(!day||day.words.length===0){toast('Add some words first');return}
-  activity=act;wIdx=0;composeMode='free';flashFlipped=false;flashRated=false;
+  activity=act;wIdx=0;flashFlipped=false;flashRated=false;
   if(act==='match')startMatchingSession(day);
   if(act==='speed')startQuizSession(day);
-  renderDay();
-}
-
-function setComposeMode(mode){
-  if (composeMode !== mode) clearReviewCaches();
-  composeMode=mode;
   renderDay();
 }
 
@@ -3892,64 +3885,6 @@ function renderExercise(){
       <div class="ex-actions" style="justify-content:center;margin-top:16px"><button class="btn btn-s btn-sm" onclick="restartMatching()">New round</button></div>`;
   }
 
-  else if(activity==='compose'){
-    h+=`<div class="ex-label" style="background:var(--orange-soft);color:var(--orange)">Sentence Builder</div>
-      <div class="ex-word">${w.en}</div>
-      ${vi?`<div class="ex-trans">${vi}</div>`:''}
-      
-      <div class="mode-toggles">
-        <button class="mode-toggle-btn ${composeMode === 'free' ? 'active' : ''}" onclick="setComposeMode('free')">Free Write</button>
-        <button class="mode-toggle-btn ${composeMode === 'translate' ? 'active' : ''}" onclick="setComposeMode('translate')">Translate ↔</button>
-      </div>`;
-
-    if (composeMode === 'free') {
-      h+=`<p class="ex-meaning">Write a natural sentence using this word. Aim for 7+ words.</p>
-        <div class="form-group" style="margin-top:14px"><textarea class="textarea" id="composeIn" placeholder="Your sentence..."></textarea></div>
-        <div class="ex-actions">
-          <button class="btn btn-p btn-sm" id="composeCheck">Check</button>
-          <button class="btn btn-s btn-sm" onclick="askAIReview()">Ask AI to Review</button>
-          <button class="btn btn-s btn-sm" id="composeSuggest" style="background:var(--violet-soft);color:var(--violet);border:1.5px solid rgba(139,92,246,0.18)">Get Idea/Structure</button>
-          ${w.example?`<button class="btn btn-ghost btn-sm" onclick="document.getElementById('composeIn').value='${w.example.replace(/'/g,"\\'")}';toast('Example loaded')">Load Example</button>`:''}
-        </div>
-        <div id="composeSuggestionBox" style="display:none; margin: 12px 0; padding: 12px 14px; background:var(--violet-soft); border:1.5px solid rgba(139,92,246,0.18); border-radius:var(--r); font-size:13px; line-height:1.6; animation:fadeUp .2s ease;"></div>`;
-    } else {
-      const activePrompt = translationPrompts[w.en];
-      const viText = activePrompt ? activePrompt.vi : 'Loading Vietnamese sentence prompt...';
-      const hintText = activePrompt && activePrompt.hint ? `Hint: ${activePrompt.hint}` : '';
-      h+=`<p class="ex-meaning" style="margin-bottom:8px">Translate this Vietnamese sentence to English using <mark>${w.en}</mark> naturally:</p>
-        <div class="translate-prompt-card">
-          <div class="translate-prompt-title">Vietnamese Prompt</div>
-          <div class="translate-prompt-text" id="translatePromptViText">${viText}</div>
-          <div class="translate-prompt-hint" id="translatePromptHintText">${hintText}</div>
-        </div>
-        <div class="form-group" style="margin-top:14px"><textarea class="textarea" id="composeIn" placeholder="Type your English translation here..."></textarea></div>
-        <div class="ex-actions">
-          <button class="btn btn-p btn-sm" id="translateCheck">Check Translation</button>
-          <button class="btn btn-s btn-sm" id="translateNewPrompt" style="background:var(--sky-soft);color:var(--sky);border:1.5px solid rgba(14,165,233,0.18)">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:2px"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg> New Sentence
-          </button>
-        </div>`;
-
-      if (!activePrompt) {
-        setTimeout(async () => {
-          try {
-            const promptObj = await requestViTranslationPrompt(w.en,vi);
-            translationPrompts[w.en] = promptObj;
-            const viEl = document.getElementById('translatePromptViText');
-            const hintEl = document.getElementById('translatePromptHintText');
-            if (viEl) viEl.textContent = promptObj.vi;
-            if (hintEl) hintEl.textContent = promptObj.hint ? `Hint: ${promptObj.hint}` : '';
-          } catch (err) {
-            const viEl = document.getElementById('translatePromptViText');
-            if (viEl) viEl.innerHTML = `<span style="color:var(--danger)">Failed to load prompt: ${esc(err.message)}</span>`;
-          }
-        }, 100);
-      }
-    }
-    
-    h+=`<div class="feedback" id="composeFb"></div>${exNav()}`;
-  }
-
   else if(activity==='speed'){
     if(!quizSession)startQuizSession(getDay(currentDayId));
     const session=quizSession;
@@ -4017,161 +3952,6 @@ const observer=new MutationObserver(()=>{
       setTimeout(nextW,1000);
     };
   });
-  // Compose
-  const composeCheck=$('#composeCheck');
-  if(composeCheck&&!composeCheck._bound){
-    composeCheck._bound=true;
-    const w=curWord();
-    composeCheck.onclick=async()=>{
-      if(composeCheck.disabled)return;
-      const val=$('#composeIn').value.trim();
-      const hasW=hasPhraseFlexible(val, w.en);
-      const long=val.split(/\s+/).filter(Boolean).length>=7;
-      const fb=$('#composeFb');
-      const reviewContext=`free:${currentDayId}:${w.en}`;
-      const attemptKey=`${reviewContext}|||${normalizeReviewedSentence(val)}`;
-      if(!hasW||!long){
-        fb.className='feedback fb-bad';
-        fb.innerHTML=!hasW?`Include <mark>${w.en}</mark>.`:'Write at least 7 words.';
-        return;
-      }
-      fb.className='feedback';
-      fb.innerHTML='AI is reviewing your sentence...';
-      composeCheck.disabled=true;
-      try{
-        const cacheKey=`${reviewContext}|||${val}`;
-        let result=freeWriteReviewCache.get(cacheKey);
-        if(!result){
-          const accepted=getPreviouslyAcceptedCorrection(reviewContext,val);
-          result=accepted
-            ? acceptedCorrectionResult(val,accepted)
-            : normalizeTranslationReviewResult(await requestStructuredSentenceReview(w.en,val),val,w.en);
-          freeWriteReviewCache.set(cacheKey,result);
-        }
-        if(!fb.isConnected||$('#composeIn')?.value.trim()!==val)return;
-        rememberAcceptedCorrection(reviewContext,result);
-        const analysis=result.analysis||{hasError:false,correctedSentence:val,score:7};
-        if(analysis.hasError){
-          const recorded=await markReviewPracticeOnce(attemptKey,false,{score:analysis.score});
-          if(recorded)await recordReviewMistake(w,val,analysis);
-          fb.className='feedback fb-bad';
-          fb.innerHTML=`<span class="score-badge">Practice score: ${analysis.score??'—'}/9</span><br>${fmtAI(result.reply||analysis.feedback||'Needs improvement.')}${correctionButton(analysis.correctedSentence)}`;
-        }else{
-          const recorded=!analysis.assisted&&await markReviewPracticeOnce(attemptKey,true,{score:analysis.score});
-          if(recorded)markRelatedErrorsReviewed(w.en,val);
-          fb.className='feedback fb-good';
-          fb.innerHTML=`<span class="score-badge">Practice score: ${analysis.score??'—'}/9</span><br>${fmtAI(result.reply||analysis.feedback||'Great sentence! Flawless and natural.')}`;
-        }
-      }catch(err){
-        fb.className='feedback fb-bad';
-        fb.innerHTML=`AI review unavailable right now. Your attempt was not scored: ${esc(err.message)}`;
-      }finally{composeCheck.disabled=false;}
-    };
-  }
-  const composeSuggest=$('#composeSuggest');
-  if(composeSuggest&&!composeSuggest._bound){
-    composeSuggest._bound=true;
-    const w=curWord();
-    composeSuggest.onclick=async()=>{
-      const box=$('#composeSuggestionBox');
-      box.style.display='block';
-      box.innerHTML='<em>Generating writing idea and structure template...</em>';
-      try{
-        const suggestion=await requestSentenceSuggestion(w.en);
-        box.innerHTML=fmtAI(suggestion);
-      }catch(err){
-        box.innerHTML=`<span style="color:var(--danger)">Failed to load suggestions: ${esc(err.message)}</span>`;
-      }
-    };
-  }
-
-  // Translate Check
-  const translateCheck = $('#translateCheck');
-  if(translateCheck && !translateCheck._bound){
-    translateCheck._bound = true;
-    const w = curWord();
-    translateCheck.onclick = async () => {
-      if(translateCheck.disabled)return;
-      const val = $('#composeIn').value.trim();
-      const fb = $('#composeFb');
-      if(!val){
-        fb.className = 'feedback fb-bad';
-        fb.innerHTML = 'Write a translation first.';
-        return;
-      }
-      const activePrompt = translationPrompts[w.en];
-      if(!activePrompt?.vi){
-        fb.className='feedback';
-        fb.innerHTML='Please wait for the Vietnamese prompt to finish loading.';
-        return;
-      }
-      const viPrompt = activePrompt.vi;
-      const attemptKey = `translate:${viPrompt}|||${normalizeReviewedSentence(val)}`;
-      if(!hasPhraseFlexible(val,w.en)){
-        fb.className='feedback fb-bad';
-        fb.innerHTML=`Use <mark>${esc(w.en)}</mark> or a correct grammatical form of it in your translation.`;
-        return;
-      }
-      fb.className = 'feedback';
-      fb.innerHTML = 'AI is checking your translation...';
-      translateCheck.disabled=true;
-      try {
-        const cacheKey = `${viPrompt}|||${val}`;
-        let result = translationReviewCache.get(cacheKey);
-        if (!result) {
-          const accepted=getPreviouslyAcceptedCorrection(viPrompt,val);
-          result = accepted
-            ? acceptedCorrectionResult(val,accepted)
-            : normalizeTranslationReviewResult(await requestTranslationReview(w.en, viPrompt, val),val,w.en);
-          translationReviewCache.set(cacheKey, result);
-        }
-        if(!fb.isConnected||$('#composeIn')?.value.trim()!==val)return;
-        rememberAcceptedCorrection(viPrompt, result);
-        const analysis = result.analysis || { hasError: false, correctedSentence: val, score: 7 };
-        if (analysis.hasError) {
-          const recorded=await markReviewPracticeOnce(attemptKey,false,{score:analysis.score});
-          if(recorded)await recordReviewMistake(w,val,analysis);
-          fb.className = 'feedback fb-bad';
-          fb.innerHTML = `<span class="score-badge">Practice score: ${analysis.score ?? '—'}/9</span><br>${fmtAI(result.reply || analysis.feedback || 'Needs improvement.')}${correctionButton(analysis.correctedSentence)}`;
-        } else {
-          const recorded=!analysis.assisted&&await markReviewPracticeOnce(attemptKey,true,{score:analysis.score});
-          if(recorded)markRelatedErrorsReviewed(w.en,val);
-          fb.className = 'feedback fb-good';
-          fb.innerHTML = `<span class="score-badge">Practice score: ${analysis.score ?? '—'}/9</span><br>${fmtAI(result.reply || analysis.feedback || 'Great translation! Accurate and natural.')}`;
-        }
-      } catch (err) {
-        fb.className = 'feedback fb-bad';
-        fb.innerHTML = `AI translation review unavailable right now. Your attempt was not scored: ${esc(err.message)}`;
-      }finally{translateCheck.disabled=false;}
-    };
-  }
-
-  // Translate New Prompt
-  const translateNewPrompt = $('#translateNewPrompt');
-  if(translateNewPrompt && !translateNewPrompt._bound){
-    translateNewPrompt._bound = true;
-    const w = curWord();
-    translateNewPrompt.onclick = async () => {
-      const viTextEl = $('#translatePromptViText');
-      const hintTextEl = $('#translatePromptHintText');
-      const fb = $('#composeFb');
-      if (viTextEl) viTextEl.textContent = 'Generating a new natural Vietnamese sentence...';
-      if (hintTextEl) hintTextEl.textContent = '';
-      if (fb) fb.innerHTML = '';
-      const textarea = $('#composeIn');
-      if (textarea) textarea.value = '';
-      clearReviewCaches();
-      try {
-        const promptObj = await requestViTranslationPrompt(w.en,displayVietnamese(w));
-        translationPrompts[w.en] = promptObj;
-        if (viTextEl) viTextEl.textContent = promptObj.vi;
-        if (hintTextEl) hintTextEl.textContent = promptObj.hint ? `Hint: ${promptObj.hint}` : '';
-      } catch (err) {
-        if (viTextEl) viTextEl.innerHTML = `<span style="color:var(--danger)">Failed to load prompt: ${esc(err.message)}</span>`;
-      }
-    };
-  }
-
   // Speed
   $$('.quiz-opt[data-ans]').forEach(btn=>{
     if(btn._bound)return;btn._bound=true;
@@ -4950,13 +4730,6 @@ Progress summary:
 
 function sendAIQuick(t){$('#aiInput').value=t;sendAIMsg()}
 function askTutorAbout(en){if(!chatOpen)toggleAI();$('#aiInput').value=`How do I pronounce and use the word "${en}" effectively in IELTS?`;sendAIMsg()}
-function askAIReview(){
-  const s=$('#composeIn')?.value?.trim();const w=curWord();
-  if(!s){toast('Write a sentence first');return}
-  if(!chatOpen)toggleAI();
-  $('#aiInput').value=`Check my sentence for grammar and usage. Target word: "${w.en}". My sentence: "${s}". Also remind me if this repeats one of my known mistakes.`;
-  sendAIMsg();
-}
 
 function parseStructuredReview(reply){
   const raw=String(reply||'').trim();
@@ -5564,7 +5337,7 @@ window.showNewDayModal=showNewDayModal;window.createDay=createDay;
 window.showAddWordModal=showAddWordModal;window.doAddWord=doAddWord;
 window.editWordModal=editWordModal;window.doEditWord=doEditWord;window.removeWord=removeWord;
 window.renameDayModal=renameDayModal;window.doRename=doRename;window.deleteDay=deleteDay;
-window.closeModal=closeModal;window.sendAIQuick=sendAIQuick;window.askTutorAbout=askTutorAbout;window.askAIReview=askAIReview;window.requestSentenceSuggestion=requestSentenceSuggestion;
+window.closeModal=closeModal;window.sendAIQuick=sendAIQuick;window.askTutorAbout=askTutorAbout;window.requestSentenceSuggestion=requestSentenceSuggestion;
 window.toggleAI=toggleAI;window.toggleAIExpand=toggleAIExpand;
 window.setHomeFilter=setHomeFilter;window.setVocabFilter=setVocabFilter;window.setDayTab=setDayTab;
 window.switchMainTab=switchMainTab;window.setProgressTimeframe=setProgressTimeframe;
