@@ -585,8 +585,7 @@
         <div class="wt2-main-col">
           <section class="ws-panel">
             ${essay ? `<div class="wt2-exam"><button type="button" class="btn btn-ghost btn-sm" id="wt2ExamToggle">${exam ? 'Về chế độ có hướng dẫn' : 'Chuyển sang thi thử'}</button><span class="wt2-timer" id="wt2TimerDisplay">40:00</span><button type="button" class="btn btn-s btn-sm" id="wt2TimerStart">Bắt đầu</button></div>` : ''}
-            ${e.prompt ? `<div class="wt2-q"><small class="ws-muted">Đề bài</small><p>${esc(e.prompt)}</p></div>` : ''}
-            <p style="font-size:14px;line-height:1.6"><b>Yêu cầu:</b> ${esc(e.task)}</p>
+            ${e.prompt ? `<div class="wt2-q"><small class="ws-muted">Đề bài</small><p>${esc(e.prompt)}</p></div>` : `<p style="font-size:14px;line-height:1.6">${esc(e.task)}</p>`}
             ${e.context ? `<p class="wt2-ctx"><b>Tình huống:</b> ${esc(e.context)}</p>` : ''}
           </section>
 
