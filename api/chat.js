@@ -49,6 +49,7 @@ export function modelsFor(task,providerName='nvidia'){
 function modelOptions(model){
   if(model.startsWith('openai/gpt-oss'))return {reasoning_effort:'low'};
   if(model.startsWith('nvidia/nemotron-3'))return {chat_template_kwargs:{enable_thinking:false}};
+  if(model.endsWith(':free'))return {reasoning:{effort:'none'}};
   return {};
 }
 export default async function handler(req,res){
