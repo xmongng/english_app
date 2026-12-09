@@ -495,7 +495,6 @@
     if (el('wsReference')) el('wsReference').value = state.refs[e.id] || '';
     if (el('wsModelText')) el('wsModelText').textContent = src ? '' : e.model;
     if (el('wsDraft')) el('wsDraft').value = state.drafts[e.id] || '';
-    if (el('wsNotes')) el('wsNotes').value = state.notes[e.id] || '';
     if (el('wsLogic')) el('wsLogic').innerHTML = (src ? sourceGuides[e.cat] : example.logic).map(t => `<li>${esc(t)}</li>`).join('');
     if (el('wsPhraseNote')) el('wsPhraseNote').textContent = src ? 'Original category-level suggestions, not quotations from Liz. Adapt to the lesson.' : 'Click an expression to copy it. Adapt it to your chart.';
     const phrasesEl = el('wsPhrases');
@@ -509,20 +508,6 @@
             b.textContent = 'Copied ✓';
             setTimeout(() => { b.textContent = old; }, 800);
           } catch { prompt('Copy expression:', b.textContent); }
-        };
-      });
-    }
-    const checksEl = el('wsChecks');
-    if (checksEl) {
-      checksEl.innerHTML = (e.mini ? ['I answered the specific instruction.', 'I checked meaning and factual accuracy.', 'I compared my answer with the sample.', 'I rewrote any incorrect sentence.'] : review).map((t, i) =>
-        `<label><input type="checkbox" data-check="${i}" ${(state.checks[e.id] || [])[i] ? 'checked' : ''}>${esc(t)}</label>`
-      ).join('');
-      checksEl.querySelectorAll('input').forEach(b => {
-        b.onchange = () => {
-          const c = state.checks[e.id] || [];
-          c[+b.dataset.check] = b.checked;
-          state.checks[e.id] = c;
-          save();
         };
       });
     }
@@ -714,11 +699,10 @@
                       <small class="ws-muted" id="wsSaveState">Saved locally</small>
                     </div>
                     <div class="ws-actionrow">
-                      <button type="button" class="btn btn-p btn-sm" id="wsAiCheck">AI Check &amp; Coach</button>
-                      <button type="button" class="btn btn-s btn-sm" id="wsComplete">Log practice session</button>
-                      <button type="button" class="btn btn-s btn-sm" id="wsCompare">Compare with model</button>
-                      <button type="button" class="btn btn-ghost btn-sm" id="wsClear">Clear draft</button>
+                      <button type="button" class="btn btn-p btn-sm" id="wsAiCheck" title="DeepSeek AI checks grammar, chart data accuracy, and natural Band 7.5 phrasing">AI Check &amp; Coach (Band 7.5)</button>
+                      <button type="button" class="btn btn-s btn-sm" id="wsCompare" title="Compare word count and key Task 1 expressions against the model answer">Compare with Model</button>
                     </div>
+                    <div class="ws-muted" style="font-size:12px;margin-top:6px"><b>AI Check &amp; Coach:</b> chấm lỗi, sửa tự nhiên chuẩn Band 7.5 &amp; tự lưu phiên luyện. · <b>Compare with Model:</b> đối chiếu số từ &amp; cụm từ trọng tâm với bài mẫu.</div>
                     <div class="ws-feedback hidden" id="wsFeedback"></div>
                     <div class="ws-ai-panel hidden" id="wsAiPanel"></div>
                   </section>
@@ -733,22 +717,6 @@
                       <h3 style="font-size:15px">Useful expressions</h3>
                       <small class="ws-muted" id="wsPhraseNote"></small>
                       <div class="ws-phrases" id="wsPhrases"></div>
-                    </section>
-                  </details>
-
-                  <details class="ws-extra">
-                    <summary>Self-review checklist</summary>
-                    <section class="ws-panel">
-                      <div class="ws-checks" id="wsChecks"></div>
-                      <small class="ws-muted">These checks and text similarity are practice aids, not an IELTS band score.</small>
-                    </section>
-                  </details>
-
-                  <details class="ws-extra">
-                    <summary>Mistake journal</summary>
-                    <section class="ws-panel">
-                      <small class="ws-muted" style="display:block;margin-bottom:8px">Write your error → corrected sentence → rule.</small>
-                      <textarea class="ws-refinput" id="wsNotes" placeholder="Example: increased of 10% → increased by 10 percentage points…"></textarea>
                     </section>
                   </details>
                 </div>
@@ -775,7 +743,6 @@
     };
     el('wsResetTimer').onclick = resetTimer;
     el('wsDraft').oninput = () => { state.drafts[current.id] = el('wsDraft').value; count(); save(); };
-    el('wsNotes').oninput = () => { state.notes[current.id] = el('wsNotes').value; save(); };
     el('wsReference').oninput = () => { state.refs[current.id] = el('wsReference').value; save(); };
     el('wsToggleModel').onclick = () => { shown = !shown; modeRender(); };
     el('wsModeSelect').onchange = () => { state.mode = el('wsModeSelect').value; shown = state.mode === 'imitate'; modeRender(); save(); };
@@ -811,44 +778,31 @@
     };
     el('wsRemoveImg').onclick = () => { delete state.images[current.id]; save(); chartRender(); };
     function feedback(s) { el('wsFeedback').textContent = s; el('wsFeedback').classList.remove('hidden'); }
-    el('wsClear').onclick = () => {
-      if (confirm('Clear this draft? Your journal and reference stay saved.')) {
-        el('wsDraft').value = '';
-        state.drafts[current.id] = '';
-        count();
-        save();
-      }
-    };
-    el('wsComplete').onclick = () => {
-      const n = word(el('wsDraft').value);
-      if (!n) { feedback('Type something first. Even one paragraph is useful.'); return; }
+    function autoLogSession(draftText) {
+      const n = word(draftText);
+      if (!n) return;
       const day = datekey();
-      if (state.logs.some(l => l.day === day && l.id === current.id && l.mode === state.mode && l.text === el('wsDraft').value)) {
-        feedback('This unchanged draft is already logged today.');
-        return;
-      }
-      state.logs.push({ day, id: current.id, title: current.title, mode: state.mode, words: n, text: el('wsDraft').value });
+      if (state.logs.some(l => l.day === day && l.id === current.id && l.mode === state.mode && l.text === draftText)) return;
+      state.logs.push({ day, id: current.id, title: current.title, mode: state.mode, words: n, text: draftText });
       save();
       stats();
       renderNav();
-      feedback(`Session logged: ${n} words. ${current.mini ? 'Review the sample and correct any errors.' : n < 150 ? 'A short drill is fine; full reports need at least 150 words.' : 'Now review your overview, data and grammar.'}`);
-    };
+    }
     el('wsCompare').onclick = () => {
       const ref = state.lib === 'source' ? state.refs[current.id] || '' : current.model;
       const typed = el('wsDraft').value;
       if (!ref.trim() || !typed.trim()) { feedback('Add a reference and type a draft before comparing.'); return; }
-      const a = tokens(typed), b = tokens(ref);
-      if (Math.max(a.length, b.length) > 2000) { feedback('Comparison supports up to 2,000 words per text.'); return; }
-      const sim = Math.max(0, Math.round((1 - lev(a, b) / Math.max(1, a.length, b.length)) * 100));
-      const first = a.findIndex((t, i) => t !== b[i]);
-      let msg = `Reference similarity: ${sim}% (word-order edit similarity; not a band score).\nYour words: ${word(typed)} · Reference words: ${word(ref)}.\n`;
-      if (first >= 0 || a.length !== b.length) {
-        const i = first >= 0 ? first : Math.min(a.length, b.length);
-        msg += `First word-order difference near word ${i + 1}:\nYou: ${a.slice(Math.max(0, i - 3), i + 7).join(' ')}\nReference: ${b.slice(Math.max(0, i - 3), i + 7).join(' ')}\n`;
-      } else {
-        msg += 'All normalized words match in order.\n';
-      }
-      msg += 'For recall or independent writing, different wording is fine. Check meaning, data accuracy and grammar yourself.';
+      const yourWords = word(typed), refWords = word(ref);
+      const lowTyped = typed.toLowerCase();
+      const phraseList = Array.isArray(current.phrases) && current.phrases.length ? current.phrases : (PHRASES[current.cat] || []).slice(0, 6);
+      const used = phraseList.filter(p => lowTyped.includes(p.toLowerCase()));
+      const missed = phraseList.filter(p => !lowTyped.includes(p.toLowerCase())).slice(0, 5);
+      const targetNote = current.mini ? 'Mini drill' : yourWords < 150 ? `Below 150-word Task 1 minimum (need ${150 - yourWords} more)` : 'Meets 150-word Task 1 target';
+      let msg = `Word count: You ${yourWords} words · Model ${refWords} words (${targetNote}).\n`;
+      if (used.length) msg += `✓ Lesson phrases used (${used.length}): ${used.join(', ')}\n`;
+      if (missed.length) msg += `→ Phrases you can try from this lesson: ${missed.join(', ')}\n`;
+      msg += 'The model answer is open on the left for side-by-side comparison.';
+      if (!shown) { shown = true; modeRender(); }
       feedback(msg);
     };
 
@@ -924,11 +878,10 @@ Return ONLY valid JSON:
         ${strengths.length ? `<div class="ws-ai-section"><h4>What works well</h4><div class="ws-ai-list">${strengths.map(s => `<div class="ws-ai-item">✓ ${esc(s)}</div>`).join('')}</div></div>` : ''}
         <div class="ws-ai-section">
           <h4>Errors &amp; fixes (${errors.length})</h4>
-          ${errors.length ? `<div class="ws-ai-list">${errors.map((er, idx) => `
+          ${errors.length ? `<div class="ws-ai-list">${errors.map(er => `
             <div class="ws-ai-item">
               <div class="ws-ai-diff"><span class="ws-ai-bad">${esc(er.original)}</span> → <span class="ws-ai-good">${esc(er.fix)}</span></div>
               <div class="ws-muted" style="font-size:12px">${esc(er.reason)}</div>
-              <button type="button" class="btn btn-ghost btn-sm" data-save-err="${idx}" style="margin-top:6px;padding:4px 8px;font-size:11px">+ Save to Mistake journal</button>
             </div>`).join('')}</div>` : `<div class="ws-ai-item">No clear grammar or data errors found.</div>`}
         </div>
         ${upgrades.length ? `<div class="ws-ai-section">
@@ -961,15 +914,6 @@ Return ONLY valid JSON:
       panel.classList.remove('hidden');
 
       el('wsAiClose').onclick = () => panel.classList.add('hidden');
-      panel.querySelectorAll('[data-save-err]').forEach(btn => {
-        btn.onclick = () => {
-          const er = errors[+btn.dataset.saveErr];
-          if (!er) return;
-          appendToJournal(`${er.original} → ${er.fix} (${er.reason})`);
-          btn.textContent = 'Saved ✓';
-          btn.disabled = true;
-        };
-      });
       if (el('wsCopyRevision')) {
         el('wsCopyRevision').onclick = async () => {
           try {
@@ -1028,11 +972,12 @@ Return ONLY valid JSON:
           { role: 'user', content: JSON.stringify(payload) }
         ], 2200);
         renderAiCoach(parsed, model);
+        autoLogSession(draft);
       } catch (err) {
         panel.innerHTML = `<div style="color:var(--coral);font-size:13px">AI Coach unavailable: ${esc(err.message)}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'AI Check & Coach';
+        btn.textContent = 'AI Check & Coach (Band 7.5)';
       }
     };
     el('wsExport').onclick = () => {
