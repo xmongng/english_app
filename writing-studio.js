@@ -977,7 +977,7 @@ Return ONLY valid JSON:
       btn.disabled = true;
       btn.textContent = 'Checking…';
       panel.classList.remove('hidden');
-      panel.innerHTML = '<div class="ws-muted">DeepSeek AI is reviewing your draft for natural Band 7.5 grammar, data accuracy, and sentence patterns…</div>';
+      panel.innerHTML = '<div class="ws-muted">AI (MiMo / DeepSeek Free) is reviewing your draft for natural Band 7.5 grammar, data accuracy, and sentence patterns…</div>';
       try {
         const payload = {
           exercise: current.title,

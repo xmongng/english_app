@@ -606,7 +606,7 @@
               <h3 style="font-size:17px">Phản hồi</h3>
               <span class="badge" id="wt2FeedbackSource">Chưa nộp</span>
             </div>
-            <div id="wt2Feedback"><p class="ws-muted">Viết xong, bấm <b>Chấm bằng AI</b> (DeepSeek Free) để nhận chấm sửa từng cụm trực tiếp trên bài viết theo chuẩn Band 7.0–7.5 tự nhiên.</p></div>
+            <div id="wt2Feedback"><p class="ws-muted">Viết xong, bấm <b>Chấm bằng AI</b> (MiMo / DeepSeek Free) để nhận chấm sửa từng cụm trực tiếp trên bài viết theo chuẩn Band 7.0–7.5 tự nhiên.</p></div>
           </section>
         </div>
         <aside class="wt2-aside" id="wt2Help"></aside>
