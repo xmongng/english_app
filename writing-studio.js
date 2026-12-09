@@ -835,13 +835,32 @@ Return ONLY valid JSON:
 }`;
 
     async function callWritingAI(messages, maxTokens = 2200) {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task: 'writing', expectJson: true, messages, temperature: 0.25, max_tokens: maxTokens }),
-        signal: AbortSignal.timeout(45000)
-      });
-      const data = await res.json().catch(() => ({}));
+      let res, data, resumeModel, routingFailures = [];
+      for (let attempt = 0; attempt < 3; attempt++) {
+        res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'writing',
+            expectJson: true,
+            messages,
+            temperature: 0.25,
+            max_tokens: maxTokens,
+            ...(Number.isInteger(resumeModel) ? { resumeModel } : {}),
+            ...(routingFailures.length ? { routingFailures } : {})
+          }),
+          signal: AbortSignal.timeout(45000)
+        });
+        data = await res.json().catch(() => ({}));
+        if (res.status === 429 && data.code === 'AI_CONTINUE' && attempt < 2) {
+          const nextIdx = Number(res.headers.get('X-AI-Resume-Model'));
+          if (Number.isInteger(nextIdx)) resumeModel = nextIdx;
+          if (Array.isArray(data.routingFailures)) routingFailures = data.routingFailures;
+          await new Promise(r => setTimeout(r, Math.min(2000, Math.max(300, (Number(data.retryAfter) || 1) * 500))));
+          continue;
+        }
+        break;
+      }
       if (!res.ok) throw new Error(data.error || `AI error ${res.status}`);
       const content = data.choices?.[0]?.message?.content || '';
       const clean = String(content).replace(/<think>[\s\S]*?<\/think>/gi, '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');

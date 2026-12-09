@@ -116,7 +116,7 @@ export default async function handler(req,res){
       }
       if(task==='writing'&&body.expectJson===true){
         const parsed=jsonContent(content);
-        if(!parsed||typeof parsed!=='object'||(!parsed.summary&&typeof parsed.ok!=='boolean'))throw new Error('invalid_output');
+        if(!parsed||typeof parsed!=='object'||(!parsed.summary&&typeof parsed.ok!=='boolean'&&!Array.isArray(parsed.corrections)&&!parsed.criteria&&typeof parsed.task!=='string'))throw new Error('invalid_output');
         choice.message.content=JSON.stringify(parsed);
       }
       if(task==='import'){

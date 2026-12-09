@@ -381,22 +381,35 @@
     if (!makeExercise && el('wt2FeedbackSource')) el('wt2FeedbackSource').textContent = 'Đang chấm…';
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          task: 'writing',
-          expectJson: true,
-          messages: [
-            { role: 'system', content: instructions },
-            { role: 'user', content: JSON.stringify(payload) }
-          ],
-          temperature: 0.25,
-          max_tokens: 2400
-        }),
-        signal: AbortSignal.timeout(48000)
-      });
-      const data = await res.json().catch(() => ({}));
+      let res, data, resumeModel, routingFailures = [];
+      for (let attempt = 0; attempt < 3; attempt++) {
+        res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            task: 'writing',
+            expectJson: true,
+            messages: [
+              { role: 'system', content: instructions },
+              { role: 'user', content: JSON.stringify(payload) }
+            ],
+            temperature: 0.25,
+            max_tokens: 2400,
+            ...(Number.isInteger(resumeModel) ? { resumeModel } : {}),
+            ...(routingFailures.length ? { routingFailures } : {})
+          }),
+          signal: AbortSignal.timeout(48000)
+        });
+        data = await res.json().catch(() => ({}));
+        if (res.status === 429 && data.code === 'AI_CONTINUE' && attempt < 2) {
+          const nextIdx = Number(res.headers.get('X-AI-Resume-Model'));
+          if (Number.isInteger(nextIdx)) resumeModel = nextIdx;
+          if (Array.isArray(data.routingFailures)) routingFailures = data.routingFailures;
+          await new Promise(r => setTimeout(r, Math.min(2000, Math.max(300, (Number(data.retryAfter) || 1) * 500))));
+          continue;
+        }
+        break;
+      }
       if (!res.ok) throw new Error(data.error || `AI error ${res.status}`);
       const content = data.choices?.[0]?.message?.content || '';
       const clean = String(content).replace(/<think>[\s\S]*?<\/think>/gi, '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
@@ -576,11 +589,7 @@
             <textarea id="wt2Answer" class="wt2-editor" placeholder="Write your answer in English…" spellcheck="true">${esc(d.answer || '')}</textarea>
             <div class="wt2-tools">
               <button type="button" class="btn btn-p btn-sm" id="wt2AiBtn">Chấm bằng AI</button>
-              <button type="button" class="btn btn-s btn-sm" id="wt2CheckBtn">Kiểm tra nhanh</button>
               <button type="button" class="btn btn-s btn-sm" id="wt2GenBtn">AI tạo bài mới</button>
-              <span class="grow"></span>
-              <small class="ws-muted" id="wt2StatusToast">Tự động lưu trên trình duyệt</small>
-              <button type="button" class="btn btn-ghost btn-sm" id="wt2ClearBtn">Xóa nháp</button>
             </div>
           </section>
 
@@ -589,7 +598,7 @@
               <h3 style="font-size:17px">Phản hồi</h3>
               <span class="badge" id="wt2FeedbackSource">Chưa nộp</span>
             </div>
-            <div id="wt2Feedback"><p class="ws-muted">Viết xong, bấm <b>Chấm bằng AI</b> (DeepSeek Free) để nhận chấm sửa từng cụm trực tiếp trên bài viết theo chuẩn Band 7.0–7.5 tự nhiên, hoặc <b>Kiểm tra nhanh</b> offline.</p></div>
+            <div id="wt2Feedback"><p class="ws-muted">Viết xong, bấm <b>Chấm bằng AI</b> (DeepSeek Free) để nhận chấm sửa từng cụm trực tiếp trên bài viết theo chuẩn Band 7.0–7.5 tự nhiên.</p></div>
           </section>
         </div>
         <aside class="wt2-aside" id="wt2Help"></aside>
@@ -604,15 +613,6 @@
       }
     };
     if (el('wt2Outline')) el('wt2Outline').oninput = persist;
-    el('wt2ClearBtn').onclick = () => {
-      if (confirm('Xóa bản nháp của bài này?')) {
-        el('wt2Answer').value = '';
-        if (el('wt2Outline')) el('wt2Outline').value = '';
-        persist();
-        renderExercise();
-      }
-    };
-    el('wt2CheckBtn').onclick = localCheck;
     el('wt2AiBtn').onclick = () => callTask2AI(false);
     el('wt2GenBtn').onclick = () => callTask2AI(true);
 
