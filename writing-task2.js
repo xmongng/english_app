@@ -67,7 +67,7 @@
   ];
 
   const state = {
-    mode: 'home',
+    mode: 'core',
     topic: 0,
     module: 'C01',
     item: 0,
@@ -479,7 +479,7 @@
   function renderSide() {
     const sideEl = el('wt2Side');
     if (!sideEl) return;
-    let h = `<button type="button" class="wt2-nv home ${state.mode === 'home' ? 'on' : ''}" data-wt2mode="home"><span>Lộ trình học Task 2</span></button>`;
+    let h = '';
     for (const s of [1, 2, 3]) {
       h += `<div class="wt2-grp g${s}"><h3>Giai đoạn ${s} · ${STAGES[s][0]}</h3>${MODES.filter(x => x[1] === s).map((x, i) => {
         const n = doneCount(x[0]);
@@ -515,7 +515,7 @@
       bar += `<div class="wt2-row"><button type="button" class="btn btn-s btn-sm" data-wt2step="-1">‹ ${l} trước</button><button type="button" class="btn btn-s btn-sm" data-wt2step="1">${l} sau ›</button></div>`;
     }
     headEl.innerHTML = `
-      <nav class="wt2-crumb"><button type="button" data-wt2mode="home">Lộ trình</button><span>›</span><span>Giai đoạn ${m[1]} · ${STAGES[m[1]][0]}</span></nav>
+      <nav class="wt2-crumb"><span>Giai đoạn ${m[1]} · ${STAGES[m[1]][0]}</span></nav>
       <h2 style="font-size:22px;margin:2px 0 4px">${m[2]} <small class="ws-muted" style="font-weight:500">${m[3]}</small></h2>
       <p class="ws-muted">${m[4]}</p>
       ${bar ? `<div class="wt2-bar">${bar}</div>` : ''}
@@ -675,19 +675,17 @@
 
   function renderView() {
     if (!container) return;
+    if (state.mode === 'home') state.mode = 'core';
     lastSubmitted = '';
     currentFeedback = null;
     customExercise = drafts[key()]?.exercise || null;
     renderSide();
     renderHead();
     const m = state.mode;
-    if (m === 'home') renderHome();
-    else {
-      try { localStorage.setItem('writelab_v3_last', JSON.stringify(last = { mode: m, topic: state.topic, module: state.module, item: state.item })); } catch {}
-      if (m === 'bank') renderBank();
-      else if (m === 'rubric') renderRubric();
-      else renderExercise();
-    }
+    try { localStorage.setItem('writelab_v3_last', JSON.stringify(last = { mode: m, topic: state.topic, module: state.module, item: state.item })); } catch {}
+    if (m === 'bank') renderBank();
+    else if (m === 'rubric') renderRubric();
+    else renderExercise();
   }
 
   function render(target) {
