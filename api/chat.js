@@ -72,8 +72,8 @@ export default async function handler(req,res){
   const startIndex=Number.isInteger(body.resumeModel)&&body.resumeModel>=0?Math.min(body.resumeModel,availableModels.length-1):(task==='review'&&body.retry===true?1:0);
   for(let modelIndex=startIndex;modelIndex<availableModels.length;modelIndex++){
     const model=availableModels[modelIndex];
-    const remaining=(task==='import'?55000:26000)-(Date.now()-started);
-    if(remaining<(task==='import'?51000:19000)){
+    const remaining=(task==='import'||task==='writing'?55000:26000)-(Date.now()-started);
+    if(remaining<(task==='import'||task==='writing'?30000:19000)){
       res.setHeader('Retry-After','1');res.setHeader('X-AI-Resume-Model',String(modelIndex));
       return res.status(429).json({code:'AI_CONTINUE',retryAfter:1,routingFailures:failures});
     }
@@ -88,7 +88,7 @@ export default async function handler(req,res){
       }
     }
     try{
-      const upstream=await fetch(provider.url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${apiKey}`},body:JSON.stringify({model,messages,...modelOptions(model),temperature:task==='import'||task==='review'?0:Math.min(1,Math.max(0,Number(body.temperature)||.4)),max_tokens:task==='import'?8192:Math.min(3000,Math.max(256,Number(body.max_tokens)||1200)),stream:false}),signal:AbortSignal.timeout(Math.min(task==='import'?50000:18000,remaining))});
+      const upstream=await fetch(provider.url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${apiKey}`},body:JSON.stringify({model,messages,...modelOptions(model),temperature:task==='import'||task==='review'?0:Math.min(1,Math.max(0,Number(body.temperature)||.4)),max_tokens:task==='import'?8192:Math.min(3000,Math.max(256,Number(body.max_tokens)||1200)),stream:false}),signal:AbortSignal.timeout(Math.min(task==='import'?50000:task==='writing'?28000:18000,remaining))});
       if(!upstream.ok){
         failures.push({model,reason:'provider_error',status:upstream.status});
         if([401,403].includes(upstream.status))return res.status(502).json({error:`${provider.name==='harbor'?'TokenHarbor':'NVIDIA'} rejected the server credential or account permissions.`,code:'PROVIDER_AUTH'});
