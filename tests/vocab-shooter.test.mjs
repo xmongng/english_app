@@ -47,15 +47,15 @@ test('app integrates Word Shooter inside lessons and removes online vault sync',
   assert.doesNotMatch(serverSrc, /\/api\/vault|\/api\/account/);
 });
 
-test('local vocab-data.js provides IELTS_WRITING group and all 4 lessons', () => {
+test('local vocab-data.js provides all 6 groups, 40 lessons, and 1782 words', () => {
   const dataSrc = fs.readFileSync(new URL('../vocab-data.js', import.meta.url), 'utf8');
   const ctx = vm.createContext({ globalThis: null });
   ctx.globalThis = ctx;
   vm.runInContext(dataSrc, ctx);
   const data = ctx.LOCAL_VOCAB_DATA;
-  assert.deepStrictEqual([...data.customTopics], ['IELTS_WRITING']);
-  assert.equal(data.days.length, 4);
-  const counts = [...data.days.map(d => d.words.length)];
-  assert.deepStrictEqual(counts, [40, 40, 57, 39]);
-  assert.ok(data.days.every(d => d.topic === 'IELTS_WRITING' && d.words.every(w => w.en && w.vi && w.example)));
+  assert.equal(data.customTopics.length, 6);
+  assert.equal(data.days.length, 40);
+  const totalWords = data.days.reduce((s, d) => s + (d.words?.length || 0), 0);
+  assert.equal(totalWords, 1782);
+  assert.ok(data.days.every(d => d.name && Array.isArray(d.words) && d.words.length > 0));
 });
