@@ -14,6 +14,9 @@ const publicFiles = new Map([
   ['/SpeakQuest_English_Speaking_Roadmap_v3.html', 'text/html'],
   ['/chat_companion.html', 'text/html'], ['/learning-core.js', 'text/javascript'], ['/learning-theme.css', 'text/css'],
   ['/import-flow.js', 'text/javascript'], ['/vocab-shooter.js', 'text/javascript'], ['/vocab-data.js', 'text/javascript'], ['/writing-studio.js', 'text/javascript'],
+  ['/data/vocab/ielts-writing.js', 'text/javascript'], ['/data/vocab/youtube-video.js', 'text/javascript'],
+  ['/data/vocab/news-vocab.js', 'text/javascript'], ['/data/vocab/vocab-listening.js', 'text/javascript'],
+  ['/data/vocab/reading.js', 'text/javascript'], ['/data/vocab/speaking.js', 'text/javascript'],
 ]);
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
