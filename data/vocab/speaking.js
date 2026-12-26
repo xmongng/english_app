@@ -1112,6 +1112,516 @@
           "createdAt": "2026-11-05T02:00:02.053Z"
         }
       ]
+    },
+    {
+      "id": "d1798273746000",
+      "name": "Day 3-Food & Cuisine",
+      "date": "2026-12-26",
+      "topic": "Speaking",
+      "goal": "Street food, flavors & dining",
+      "createdAt": "2026-12-26T08:29:06.000Z",
+      "words": [
+        {
+          "en": "street food stall / hawker stall",
+          "vi": "Quán ăn vỉa hè / quầy ẩm thực đường phố",
+          "meaning": "",
+          "example": "We ordered satay at a busy hawker stall near Chinatown.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "hit the spot",
+          "vi": "Đúng thứ đang thèm, ăn cực đã",
+          "meaning": "",
+          "example": "After walking in the heat, iced teh tarik really hit the spot.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "pack a punch",
+          "vi": "Đậm vị, cay/nồng mạnh mẽ",
+          "meaning": "",
+          "example": "That sambal packs a punch, so start with a tiny spoon.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "melt in your mouth",
+          "vi": "Tan ngay trong miệng (mềm, béo)",
+          "meaning": "",
+          "example": "The beef rendang was so slow-cooked it melted in my mouth.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "rich and savory",
+          "vi": "Đậm đà, béo ngậy và mặn mà",
+          "meaning": "",
+          "example": "The broth is rich and savory with coconut milk and spices.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "burst with flavor",
+          "vi": "Bùng nổ hương vị",
+          "meaning": "",
+          "example": "Every bite of the dumpling bursts with flavor.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "charred around the edges",
+          "vi": "Xém cạnh, có mùi khói nướng",
+          "meaning": "",
+          "example": "The skewers are charred around the edges for extra aroma.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "crispy on the outside, tender inside",
+          "vi": "Giòn bên ngoài, mềm bên trong",
+          "meaning": "",
+          "example": "Good fried chicken should be crispy on the outside, tender inside.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "creamy texture",
+          "vi": "Kết cấu sánh mịn, ngậy",
+          "meaning": "",
+          "example": "The curry has a creamy texture without feeling too heavy.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "sticky and sweet",
+          "vi": "Dẻo dính và ngọt",
+          "meaning": "",
+          "example": "These glazed ribs are sticky and sweet.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "tangy kick",
+          "vi": "Vị chua thanh/gắt nhẹ tạo điểm nhấn",
+          "meaning": "",
+          "example": "A squeeze of lime adds a tangy kick to the noodles.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "earthy notes",
+          "vi": "Tầng hương đất, thảo mộc, rễ cây",
+          "meaning": "",
+          "example": "You can taste earthy notes from the turmeric and galangal.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "smoky finish",
+          "vi": "Hậu vị khói",
+          "meaning": "",
+          "example": "It leaves a smoky finish at the back of your throat.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "overpowering",
+          "vi": "Lấn át, quá gắt/quá nồng",
+          "meaning": "",
+          "example": "The garlic isn't overpowering; it balances the chili.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "cloying",
+          "vi": "Ngọt gắt/ngấy đến mức khó ăn tiếp",
+          "meaning": "",
+          "example": "The sauce is a bit cloying after three bites.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "greasy spoon",
+          "vi": "Quán ăn bình dân nhiều dầu mỡ",
+          "meaning": "",
+          "example": "Don't expect fine dining—this is a classic greasy spoon.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "cut the richness",
+          "vi": "Làm dịu độ béo/ngấy",
+          "meaning": "",
+          "example": "Pickled veggies help cut the richness of the fried rice.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "palate cleanser",
+          "vi": "Món làm sạch/reset vị giác",
+          "meaning": "",
+          "example": "Cucumber slices act as a quick palate cleanser.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "acquired taste",
+          "vi": "Món kén người ăn, cần làm quen",
+          "meaning": "",
+          "example": "Fermented shrimp paste is definitely an acquired taste.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "comfort food",
+          "vi": "Món ăn thân thuộc, dễ chịu",
+          "meaning": "",
+          "example": "Curry laksa is pure comfort food on a rainy day.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "budget-friendly",
+          "vi": "Giá mềm, hợp túi tiền",
+          "meaning": "",
+          "example": "Penang is famous for budget-friendly meals.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "bang for your buck",
+          "vi": "Đáng đồng tiền bát gạo",
+          "meaning": "",
+          "example": "At two dollars a plate, that's serious bang for your buck.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "on a budget",
+          "vi": "Có ngân sách giới hạn",
+          "meaning": "",
+          "example": "We're doing a $100 challenge, so we have to stay on a budget.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "rack up the bill",
+          "vi": "Làm hóa đơn tăng vọt",
+          "meaning": "",
+          "example": "Ordering extra drinks can rack up the bill fast.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "leftover budget",
+          "vi": "Ngân sách còn dư",
+          "meaning": "",
+          "example": "Let's see if we have any leftover budget for dessert.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "what do you recommend?",
+          "vi": "Anh/chị gợi ý món gì?",
+          "meaning": "",
+          "example": "First time here—what do you recommend?",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "go easy on the chili",
+          "vi": "Cho ít ớt thôi / giảm độ cay",
+          "meaning": "",
+          "example": "Could you go easy on the chili for me?",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "loaded with toppings",
+          "vi": "Đầy ú ụ topping",
+          "meaning": "",
+          "example": "Their noodles come loaded with toppings.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "made to order",
+          "vi": "Làm mới theo yêu cầu",
+          "meaning": "",
+          "example": "Everything here is made to order, so wait a few minutes.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "Piping hot",
+          "vi": "Nóng hổi, bốc khói",
+          "meaning": "",
+          "example": "Careful, the soup is piping hot right now.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "dig in",
+          "vi": "Nhập tiệc thôi / bắt đầu ăn đi",
+          "meaning": "",
+          "example": "The food's on the table—let's dig in.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "take a bite",
+          "vi": "Cắn thử một miếng",
+          "meaning": "",
+          "example": "Go ahead, take a bite and tell me what you think.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "wash it down with",
+          "vi": "Uống kèm để trôi/dịu vị",
+          "meaning": "",
+          "example": "I need to wash it down with some cold tea.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "not gonna lie",
+          "vi": "Nói thật là (không giấu gì)",
+          "meaning": "",
+          "example": "Not gonna lie, that looked way scarier than it tasted.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "hands down",
+          "vi": "Chắc chắn nhất, không bàn cãi",
+          "meaning": "",
+          "example": "Hands down, this is the best dish of the day.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "hit or miss",
+          "vi": "Hên xui, chỗ ngon chỗ dở",
+          "meaning": "",
+          "example": "Night market seafood can be hit or miss.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "out of my comfort zone",
+          "vi": "Ngoài vùng an toàn của mình",
+          "meaning": "",
+          "example": "Trying organ meats took me out of my comfort zone.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "worth the hype",
+          "vi": "Đáng đồng tiền như lời đồn",
+          "meaning": "",
+          "example": "Everyone talks about this stall, and it's actually worth the hype.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "skeptical at first",
+          "vi": "Ban đầu còn nghi ngại",
+          "meaning": "",
+          "example": "I was skeptical at first, but one spoon changed my mind.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "save room for dessert",
+          "vi": "Chừa bụng cho món tráng miệng",
+          "meaning": "",
+          "example": "Don't fill up on bread—save room for dessert.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "numbing heat",
+          "vi": "Cay tê (đặc trưng của tiêu Tứ Xuyên / ớt mạnh)",
+          "meaning": "",
+          "example": "It has a numbing heat that lingers on your tongue.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "creeping spice",
+          "vi": "Cay ngấm dần (không gắt ngay lập tức)",
+          "meaning": "",
+          "example": "At first it's mild, then there's a creeping spice.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "funky / pungent",
+          "vi": "Hăng, nặng mùi đặc trưng (mắm, đồ lên men)",
+          "meaning": "",
+          "example": "The shrimp paste smells pungent, yet tastes amazing.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "briny",
+          "vi": "Mặn kiểu biển, vị hải sản tươi",
+          "meaning": "",
+          "example": "Raw oysters give a clean, briny snap.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "umami bomb",
+          "vi": "Cực kỳ đậm vị ngọt thịt/nấm/mắm",
+          "meaning": "",
+          "example": "That broth is an absolute umami bomb.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "subtle bitterness",
+          "vi": "Vị đắng nhẹ, tinh tế",
+          "meaning": "",
+          "example": "A subtle bitterness keeps the sauce from feeling flat.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "bright acidity",
+          "vi": "Vị chua sáng, làm dậy mùi",
+          "meaning": "",
+          "example": "Lime juice brings bright acidity to the dish.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "velvety",
+          "vi": "Mịn như nhung (mức nâng cấp của creamy)",
+          "meaning": "",
+          "example": "The coconut gravy is velvety and coats the spoon.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "syrupy",
+          "vi": "Sánh đặc như siro, ngọt đậm",
+          "meaning": "",
+          "example": "The glaze is thick and syrupy.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        },
+        {
+          "en": "aftertaste",
+          "vi": "Hậu vị đọng lại sau khi nuốt",
+          "meaning": "",
+          "example": "It leaves a clean, herbal aftertaste.",
+          "situation": "",
+          "topic": "Speaking",
+          "source": "bulk",
+          "createdAt": "2026-12-26T08:29:06.000Z"
+        }
+      ]
     }
   ]
 });

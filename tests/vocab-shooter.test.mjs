@@ -48,7 +48,7 @@ test('app integrates Word Shooter inside lessons and removes online vault sync',
   assert.doesNotMatch(serverSrc, /\/api\/vault|\/api\/account/);
 });
 
-test('local vocab-data.js provides all 6 groups, 40 lessons, and 1782 words', () => {
+test('local vocab-data.js provides all 6 groups, 41 lessons, and 1832 words', () => {
   const ctx = vm.createContext({ globalThis: null });
   ctx.globalThis = ctx;
   const groupFiles = [
@@ -65,8 +65,8 @@ test('local vocab-data.js provides all 6 groups, 40 lessons, and 1782 words', ()
   }
   const data = ctx.LOCAL_VOCAB_DATA;
   assert.equal(data.customTopics.length, 6);
-  assert.equal(data.days.length, 40);
+  assert.equal(data.days.length, 41);
   const totalWords = data.days.reduce((s, d) => s + (d.words?.length || 0), 0);
-  assert.equal(totalWords, 1782);
+  assert.equal(totalWords, 1832);
   assert.ok(data.days.every(d => d.name && Array.isArray(d.words) && d.words.length > 0));
 });
