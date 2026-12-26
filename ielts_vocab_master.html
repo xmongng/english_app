@@ -2656,11 +2656,18 @@ async function initApp(){
     }
   });
   document.addEventListener('keydown', event => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const isSpace = event.code === 'Space' || event.key === ' ';
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && !isSpace) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (currentMainTab !== 'learn' || !currentDayId || !['flash', 'recall'].includes(activity)) return;
     if (!$('#modalBg')?.classList.contains('hidden')) return;
     if (document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')) return;
+    if (isSpace) {
+      if (activity !== 'flash' || event.repeat) return;
+      event.preventDefault();
+      toggleFlashCard();
+      return;
+    }
     event.preventDefault();
     if (event.key === 'ArrowLeft') prevW();
     else nextW();
@@ -3951,7 +3958,7 @@ function renderExercise(){
   if(activity==='flash'){
     h+=`<div class="ex-label" style="background:var(--primary-soft);color:var(--primary)">Flashcards · ${flashTurns} reviewed</div>
       <label class="practice-toggle"><input type="checkbox" ${flashReverse?'checked':''} onchange="setFlashReverse(this.checked)"> Show Vietnamese first</label>
-      <div class="practice-scene"><div id="practiceCard" class="practice-card ${flashFlipped?'flipped':''}" role="button" tabindex="0" aria-label="Flip flashcard" onclick="toggleFlashCard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFlashCard()}">
+      <div class="practice-scene"><div id="practiceCard" class="practice-card ${flashFlipped?'flipped':''}" role="button" tabindex="0" aria-label="Flip flashcard" onclick="toggleFlashCard()" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleFlashCard()}">
         <div class="practice-face"><small>${flashReverse?'Vietnamese meaning':'English word or phrase'}</small><strong>${esc(flashReverse?vi||w.meaning:w.en)}</strong><p>Click or press Enter to reveal</p></div>
         <div class="practice-face back"><small>${flashReverse?'English word or phrase':'Vietnamese meaning'}</small><strong>${esc(flashReverse?w.en:vi||w.meaning)}</strong>${w.example?`<p>${esc(w.example)}</p>`:''}</div>
       </div></div>

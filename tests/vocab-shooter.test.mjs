@@ -43,6 +43,7 @@ test('app integrates Word Shooter inside lessons and removes online vault sync',
   assert.match(appHtml, /<script src="vocab-shooter\.js"><\/script>/);
   assert.doesNotMatch(appHtml, /vault-sync\.js|CloudVault|id="syncBadge"|id="flashRatings"|rateFlash/);
   assert.match(appHtml, /event\.key === 'ArrowLeft'[\s\S]*prevW\(\)[\s\S]*nextW\(\)/);
+  assert.match(appHtml, /isSpace[\s\S]*activity !== 'flash'[\s\S]*toggleFlashCard\(\)/);
   assert.match(serverSrc, /\/vocab-shooter\.js/);
   assert.match(serverSrc, /\/vocab-data\.js/);
   assert.doesNotMatch(serverSrc, /\/api\/vault|\/api\/account/);
