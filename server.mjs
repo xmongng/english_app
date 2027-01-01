@@ -19,6 +19,7 @@ const publicFiles = new Map([
   ['/data/vocab/news-vocab.js', 'text/javascript'], ['/data/vocab/vocab-listening.js', 'text/javascript'],
   ['/data/vocab/reading.js', 'text/javascript'], ['/data/vocab/speaking.js', 'text/javascript'],
   ['/assets/app-icon.png', 'image/png'], ['/assets/apple-touch-icon.png', 'image/png'], ['/assets/favicon-32.png', 'image/png'],
+  ['/favicon.ico', 'image/png'],
 ]);
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
