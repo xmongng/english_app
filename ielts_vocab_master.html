@@ -1833,6 +1833,7 @@ const dataService={
     const localMistakes=localStore.loadMistakes();
     const localLogs=localStore.loadLogs();
     days=Array.isArray(localDays)?localDays:[];
+    days=days.filter(d=>d&&d.id!=='dw_task1_08');
     days.forEach(d=>{
       if(d&&d.topic==='IELTS_WRITING')d.topic='Dol-Vocab';
       if(d&&Array.isArray(d.words)){d.words.forEach(w=>{if(w&&w.topic==='IELTS_WRITING')w.topic='Dol-Vocab';});}
