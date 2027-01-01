@@ -1136,7 +1136,7 @@
   <div class="toast" id="toast"></div>
 
 <script src="import-flow.js"></script>
-<script src="data/vocab/ielts-writing.js"></script>
+<script src="data/vocab/dol-vocab.js"></script>
 <script src="data/vocab/youtube-video.js"></script>
 <script src="data/vocab/news-vocab.js"></script>
 <script src="data/vocab/vocab-listening.js"></script>
@@ -1829,6 +1829,14 @@ const dataService={
     const localMistakes=localStore.loadMistakes();
     const localLogs=localStore.loadLogs();
     days=Array.isArray(localDays)?localDays:[];
+    days.forEach(d=>{
+      if(d&&d.topic==='IELTS_WRITING')d.topic='Dol-Vocab';
+      if(d&&Array.isArray(d.words)){d.words.forEach(w=>{if(w&&w.topic==='IELTS_WRITING')w.topic='Dol-Vocab';});}
+    });
+    if(Array.isArray(customTopics)&&customTopics.includes('IELTS_WRITING')){
+      customTopics=Array.from(new Set(customTopics.map(t=>t==='IELTS_WRITING'?'Dol-Vocab':t)));
+      localStorage.setItem('customTopics',JSON.stringify(customTopics));
+    }
     const localSeed=window.LOCAL_VOCAB_DATA;
     if(localSeed&&Array.isArray(localSeed.days)){
       const seenIds=new Set(days.map(d=>d.id));

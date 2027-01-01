@@ -15,7 +15,7 @@ const publicFiles = new Map([
   ['/chat_companion.html', 'text/html'], ['/learning-core.js', 'text/javascript'], ['/learning-theme.css', 'text/css'],
   ['/import-flow.js', 'text/javascript'], ['/vocab-shooter.js', 'text/javascript'], ['/vocab-data.js', 'text/javascript'], ['/writing-studio.js', 'text/javascript'], ['/writing-task2.js', 'text/javascript'],
   ['/data/writing-task2-curriculum.js', 'text/javascript'],
-  ['/data/vocab/ielts-writing.js', 'text/javascript'], ['/data/vocab/youtube-video.js', 'text/javascript'],
+  ['/data/vocab/dol-vocab.js', 'text/javascript'], ['/data/vocab/youtube-video.js', 'text/javascript'],
   ['/data/vocab/news-vocab.js', 'text/javascript'], ['/data/vocab/vocab-listening.js', 'text/javascript'],
   ['/data/vocab/reading.js', 'text/javascript'], ['/data/vocab/speaking.js', 'text/javascript'],
 ]);

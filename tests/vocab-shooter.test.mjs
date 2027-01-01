@@ -53,7 +53,7 @@ test('local vocab-data.js provides all 6 groups, 41 lessons, and 1832 words', ()
   const ctx = vm.createContext({ globalThis: null });
   ctx.globalThis = ctx;
   const groupFiles = [
-    '../data/vocab/ielts-writing.js',
+    '../data/vocab/dol-vocab.js',
     '../data/vocab/youtube-video.js',
     '../data/vocab/news-vocab.js',
     '../data/vocab/vocab-listening.js',
