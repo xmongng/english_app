@@ -3935,9 +3935,21 @@ async function answerQuizQuestion(ok){
   markPractice(ok).catch(err=>console.warn('Quiz sync failed:',err));
   renderDay();
 }
+function shuffleArray(arr){
+  const copy=[...arr];
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
 function startMatchingSession(day){
-  const words=[...day.words].sort(()=>Math.random()-.5).slice(0,Math.min(6,day.words.length));
-  matchingSession={words,selected:null,matched:new Set(),busy:false};
+  const words=shuffleArray(day.words).slice(0,Math.min(6,day.words.length));
+  let viOrder=shuffleArray(words.map((_,i)=>i));
+  if(words.length>1&&viOrder.every((v,i)=>v===i)){
+    viOrder=viOrder.slice(1).concat(viOrder[0]);
+  }
+  matchingSession={words,viOrder,selected:null,matched:new Set(),busy:false};
 }
 function restartMatching(){startMatchingSession(getDay(currentDayId));renderDay()}
 async function selectMatchTile(index,side){
@@ -4004,7 +4016,7 @@ function renderExercise(){
     const renderTile=(item,index,side)=>`<button class="btn btn-s match-tile ${session.matched.has(index)?'matched':''} ${session.selected?.index===index&&session.selected?.side===side?'selected':''}" ${session.matched.has(index)?'disabled':''} onclick="selectMatchTile(${index},'${side}')">${esc(side==='en'?item.en:displayVietnamese(item)||item.meaning)}</button>`;
     h+=`<div class="ex-label" style="background:var(--success-soft);color:var(--success)">Matching · ${session.matched.size}/${session.words.length} pairs</div>
       <p class="practice-help" style="margin:12px 0">Select an English phrase and its Vietnamese meaning.</p>
-      <div class="match-pair-grid"><div>${session.words.map((item,i)=>renderTile(item,i,'en')).join('')}</div><div>${[...session.words.map((item,i)=>({item,i}))].reverse().map(({item,i})=>renderTile(item,i,'vi')).join('')}</div></div>
+      <div class="match-pair-grid"><div>${session.words.map((item,i)=>renderTile(item,i,'en')).join('')}</div><div>${(session.viOrder||session.words.map((_,i)=>i)).map(i=>renderTile(session.words[i],i,'vi')).join('')}</div></div>
       <div id="matchFeedback" class="practice-help">${session.matched.size===session.words.length?'All pairs matched. Great work!':''}</div>
       <div class="ex-actions" style="justify-content:center;margin-top:16px"><button class="btn btn-s btn-sm" onclick="restartMatching()">New round</button></div>`;
   }
